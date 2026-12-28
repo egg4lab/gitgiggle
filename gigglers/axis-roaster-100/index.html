@@ -15,133 +15,116 @@
   --r:14px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{font-size:19px}
+html{font-size:16px}
 body{background:var(--ink);color:var(--bone);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;min-height:100vh;padding-bottom:56px}
-.wrap{max-width:640px;margin:0 auto;padding:0 14px}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
 header{padding:26px 0 10px;text-align:center}
-.eyebrow{font-size:0.95rem;letter-spacing:.35em;color:var(--rose);font-weight:700;text-transform:uppercase}
+.eyebrow{font-size:.68rem;letter-spacing:.35em;color:var(--rose);font-weight:700;text-transform:uppercase}
 h1{font-size:1.8rem;font-weight:900;letter-spacing:.06em;line-height:1.2;margin-top:6px}
-h1 .en{display:block;font-size:0.95rem;letter-spacing:.3em;color:var(--mute);font-weight:600;margin-top:4px}
+h1 .en{display:block;font-size:.72rem;letter-spacing:.3em;color:var(--mute);font-weight:600;margin-top:4px}
 .statusbar{display:flex;gap:8px;margin:16px 0 8px}
 .stat{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 6px;text-align:center}
 .stat b{display:block;font-size:1.45rem;font-weight:900}
-.stat span{font-size:0.95rem;color:var(--mute);letter-spacing:.08em}
+.stat span{font-size:.66rem;color:var(--mute);letter-spacing:.08em;white-space:nowrap}
 .stat.hot b{color:var(--rose)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:14px 0}
-.card h2{font-size:1.1rem;letter-spacing:.18em;color:var(--warn);font-weight:800;margin-bottom:10px}
+.card h2{font-size:.85rem;letter-spacing:.18em;color:var(--warn);font-weight:800;margin-bottom:10px}
 .card h2 small{color:var(--mute);letter-spacing:.05em;font-weight:500;margin-left:6px}
-.btn{background:var(--rose);border:none;border-radius:8px;color:#fff;font-family:inherit;font-weight:800;font-size:1.17rem;padding:10px 18px;cursor:pointer;letter-spacing:.08em}
+.ic{margin-right:.35em}
+.btn{background:var(--rose);border:none;border-radius:8px;color:#fff;font-family:inherit;font-weight:800;font-size:.9rem;padding:10px 18px;cursor:pointer;letter-spacing:.08em}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--mute)}
-.btn.sm{padding:6px 10px;font-size:0.98rem}
+.btn.sm{padding:6px 10px;font-size:.78rem}
 .btn:active{transform:scale(.97)}
 .btn:disabled{opacity:.35;cursor:not-allowed}
 .row{display:flex;gap:8px;margin-bottom:8px}
 input[type=text],input[type=password]{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--bone);font-family:inherit;font-size:1rem;padding:10px;min-width:0}
 input:focus{outline:2px solid var(--warn);outline-offset:1px}
 /* set tabs */
-.settabs{display:flex;gap:6px;margin-bottom:10px}
-.settabs button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:7px 0;font-family:inherit;font-weight:800;font-size:1.04rem;cursor:pointer}
+.settabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.settabs button{background:var(--panel2);border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:8px 0;font-family:inherit;font-weight:800;font-size:.8rem;cursor:pointer;white-space:nowrap}
 .settabs button.on{background:var(--rose);border-color:var(--rose);color:#fff}
 .settabs button.today{box-shadow:inset 0 -3px 0 var(--warn)}
-.set-title{font-size:1.15rem;font-weight:900}
-.set-sub{font-size:0.99rem;color:var(--mute);margin:2px 0 10px}
+.set-title{font-size:1rem;font-weight:900}
+.set-sub{font-size:.76rem;color:var(--mute);margin:2px 0 10px}
 .drill{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
-.drill .ck{width:34px;height:34px;border-radius:7px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--ok);cursor:pointer;flex:none}
+.drill .ck{width:26px;height:26px;border-radius:6px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.85rem;color:var(--ok);cursor:pointer;flex:none}
 .drill.done .ck{border-color:var(--ok);background:rgba(59,201,122,.12)}
 .drill .body{flex:1;min-width:0}
-.drill .nm{font-size:1.17rem;font-weight:800}
+.drill .nm{font-size:.9rem;font-weight:800}
 .drill.done .nm{color:var(--mute);text-decoration:line-through}
-.drill .tip{font-size:0.95rem;color:var(--mute);margin-top:2px;line-height:1.45}
-.drill .min{width:56px;font-size:0.98rem;color:var(--warn);font-weight:800;width:40px;text-align:right;flex:none}
-.sum{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:1.1rem}
-.sum b{color:var(--rose);font-size:1.15rem}
+.drill .tip{font-size:.72rem;color:var(--mute);margin-top:2px;line-height:1.45}
+.drill .min{font-size:.78rem;color:var(--warn);font-weight:800;width:40px;text-align:right;flex:none}
+.sum{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:.85rem}
+.sum b{color:var(--rose);font-size:1.1rem}
 .bar{height:12px;background:var(--panel2);border-radius:999px;overflow:hidden;border:1px solid var(--line);margin-top:8px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rose),var(--warn));border-radius:999px;transition:width .4s}
 /* mirror */
 .mirror-zone{text-align:center}
-.big-btn{width:210px;height:210px;border-radius:50%;border:none;cursor:pointer;background:radial-gradient(circle at 32% 28%,#FF8AC0,var(--rose) 58%,#9C2A64);color:#fff;font-family:inherit;font-size:1.55rem;font-weight:900;letter-spacing:.1em;box-shadow:0 0 0 8px #24111B,0 0 0 10px #3A1A2B,0 14px 40px rgba(224,85,155,.35)}
+.big-btn{width:190px;height:190px;border-radius:50%;border:none;cursor:pointer;background:radial-gradient(circle at 32% 28%,#FF8AC0,var(--rose) 58%,#9C2A64);color:#fff;font-family:inherit;font-size:1.5rem;font-weight:900;letter-spacing:.1em;box-shadow:0 0 0 8px #24111B,0 0 0 10px #3A1A2B,0 14px 40px rgba(224,85,155,.35);transition:transform .08s}
 .big-btn:active{transform:scale(.94)}
-.big-btn small{display:block;font-size:0.95rem;letter-spacing:.28em;font-weight:700;margin-top:6px;opacity:.85}
-.mirror-note{font-size:0.96rem;color:var(--mute);margin-top:12px}
+.big-btn small{display:block;font-size:.62rem;letter-spacing:.28em;font-weight:700;margin-top:6px;opacity:.85}
+.mirror-note{font-size:.74rem;color:var(--mute);margin-top:10px}
 /* faults */
 .fault{padding:10px 0;border-bottom:1px solid var(--line)}
 .fault .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.fault .nm{font-size:1.14rem;font-weight:800}
-.fault .badge{font-size:0.95rem;font-weight:900;letter-spacing:.1em;padding:2px 8px;border-radius:999px;border:1px solid}
+.fault .nm{font-size:.9rem;font-weight:800}
+.fault .badge{font-size:.66rem;font-weight:900;letter-spacing:.1em;padding:2px 8px;border-radius:999px;border:1px solid;white-space:nowrap;flex:none}
 .badge.b0{color:var(--ok);border-color:var(--ok)} .badge.b1{color:var(--water);border-color:var(--water)}
 .badge.b2{color:var(--warn);border-color:var(--warn)} .badge.b3{color:var(--bad);border-color:var(--bad)}
 .badge.bn{color:var(--mute);border-color:var(--line)}
 .seg{display:flex;gap:4px;margin-top:8px}
-.seg button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mute);border-radius:6px;padding:6px 0;font-family:inherit;font-size:0.95rem;font-weight:800;cursor:pointer}
+.seg button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mute);border-radius:6px;padding:7px 0;font-family:inherit;font-size:.72rem;font-weight:800;cursor:pointer}
 .seg button.on[data-v="3"]{background:var(--bad);border-color:var(--bad);color:#fff}
 .seg button.on[data-v="2"]{background:var(--warn);border-color:var(--warn);color:#151B28}
 .seg button.on[data-v="1"]{background:var(--water);border-color:var(--water);color:#fff}
 .seg button.on[data-v="0"]{background:var(--ok);border-color:var(--ok);color:#fff}
-.hist{display:flex;gap:3px;margin-top:6px;height:18px;align-items:flex-end}
-.hist i{flex:1;max-width:18px;border-radius:2px;background:var(--line)}
-.kill{margin-top:10px;font-size:1.1rem;font-weight:800}
-.kill b{color:var(--ok);font-size:1.2rem}
-.fineprint{font-size:0.95rem;color:var(--mute);margin-top:8px;line-height:1.5}
+.hist{display:flex;gap:3px;margin-top:6px;height:14px;align-items:flex-end}
+.hist i{flex:1;max-width:16px;border-radius:2px;background:var(--line)}
+.kill{margin-top:10px;font-size:.85rem;font-weight:800}
+.kill b{color:var(--ok);font-size:1.1rem}
+.fineprint{font-size:.68rem;color:var(--mute);margin-top:8px;line-height:1.5}
 /* log */
 .log{max-height:220px;overflow-y:auto}
-.log-row{display:flex;gap:10px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:1.07rem;font-variant-numeric:tabular-nums}
+.log-row{display:flex;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:.85rem;font-variant-numeric:tabular-nums}
 .log-row .d{color:var(--mute);width:96px}
 .log-row .s{width:28px;font-weight:900;color:var(--warn)}
 .log-row .m{flex:1}
 .log-row .j{font-weight:900}
 .j.ok{color:var(--ok)} .j.bad{color:var(--bad)}
 /* 罵度 */
-.lvtabs{display:flex;gap:8px;align-items:center;margin-top:14px}
-.lvtabs span{font-weight:800;color:var(--mute);font-size:1.05rem}
-.lvtabs button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mute);border-radius:10px;padding:12px 0;font-family:inherit;font-weight:900;font-size:1.15rem;cursor:pointer}
+.lvtabs{display:flex;gap:6px;align-items:center;margin-top:14px}
+.lvtabs span{font-weight:800;color:var(--mute);font-size:.78rem}
+.lvtabs button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:7px 0;font-family:inherit;font-weight:800;font-size:.8rem;cursor:pointer}
 .lvtabs button.on{background:var(--bad);border-color:var(--bad);color:#fff}
 /* quotes */
 .qtabs{display:flex;gap:6px;margin-bottom:10px}
-.qtabs button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:7px 0;font-family:inherit;font-weight:800;font-size:1.01rem;cursor:pointer}
+.qtabs button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:7px 0;font-family:inherit;font-weight:800;font-size:.74rem;cursor:pointer;white-space:nowrap}
 .qtabs button.on{background:var(--warn);border-color:var(--warn);color:#151B28}
 .qlist{max-height:300px;overflow-y:auto}
 .q{padding:10px 4px;border-bottom:1px dashed var(--line)}
-.q .zh{font-size:1.17rem;font-weight:700;line-height:1.55}
-.q .fix{font-size:0.96rem;color:var(--ok);margin-top:3px;line-height:1.45}
+.q .zh{font-size:.9rem;font-weight:700;line-height:1.55}
+.q .fix{font-size:.74rem;color:var(--ok);margin-top:3px;line-height:1.45}
 /* overlays */
 .ovl{position:fixed;inset:0;background:rgba(6,8,12,.96);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
 .ovl.show{display:flex}
-.ovl-tag{font-size:0.95rem;letter-spacing:.3em;color:var(--rose);font-weight:900}
-.ovl-title{font-size:1.5rem;font-weight:900;margin-top:6px}
+.ovl-tag{font-size:.7rem;letter-spacing:.3em;color:var(--rose);font-weight:900}
+.ovl-title{font-size:1.28rem;font-weight:900;margin-top:6px}
 .ring{position:relative;width:150px;height:150px;margin:22px auto}
-.ring svg{transform:rotate(-90deg)}
-.ring .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:900;font-variant-numeric:tabular-nums}
+.ring svg{transform:rotate(-90deg);width:150px;height:150px}
+.ring .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.1rem;font-weight:900;font-variant-numeric:tabular-nums}
 .ovl-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;max-width:440px;margin-top:6px}
 .ovl-card .zh{font-size:1.05rem;font-weight:800;line-height:1.6}
-.ovl-card .fix{font-size:1.07rem;color:var(--ok);margin-top:10px;line-height:1.55}
+.ovl-card .fix{font-size:.82rem;color:var(--ok);margin-top:10px;line-height:1.55}
 .ovl-actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;justify-content:center}
 /* sync */
 .sync-status{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.sync-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:0.95rem;font-weight:800;border:1px solid;white-space:nowrap}
+.sync-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.68rem;font-weight:800;border:1px solid;white-space:nowrap}
 .sync-badge.synced{color:var(--ok);border-color:var(--ok)} .sync-badge.pending{color:var(--warn);border-color:var(--warn)}
 .sync-badge.error{color:var(--bad);border-color:var(--bad)} .sync-badge.readonly{color:var(--mute);border-color:var(--mute)}
-#syncHint{font-size:0.95rem;color:var(--mute)}
-footer{text-align:center;font-size:0.95rem;color:var(--mute);padding:22px 0 8px}
-footer button{background:none;border:none;color:var(--mute);text-decoration:underline;font-size:0.95rem;cursor:pointer;font-family:inherit}
-.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:12px 18px;font-size:1.1rem;font-weight:800;z-index:70;display:none;max-width:88%;text-align:center}
-
-/* big-text + icons */
-.ic{font-size:1.35em;margin-right:.3em;vertical-align:-.08em}
-.card h2{letter-spacing:.08em}
-.drill{padding:14px 2px}
-.btn{padding:14px 20px}
-.btn.sm{padding:9px 14px}
-.settabs button{padding:12px 0}
-.seg button{padding:10px 0}
-.qtabs button{padding:11px 0}
-.ring{width:190px;height:190px}
-.ring .num{font-size:2.6rem}
-.stat b{font-size:1.8rem}
-.stat span{white-space:nowrap;letter-spacing:0;font-size:.85rem}
-.settabs{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
-.settabs button{white-space:nowrap}
-.fault .badge{white-space:nowrap;flex:none}
-.fault .hd{gap:8px}
+#syncHint{font-size:.72rem;color:var(--mute)}
+footer{text-align:center;font-size:.66rem;color:var(--mute);padding:22px 0 8px}
+footer button{background:none;border:none;color:var(--mute);text-decoration:underline;font-size:.66rem;cursor:pointer;font-family:inherit}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:12px 18px;font-size:.85rem;font-weight:800;z-index:70;display:none;max-width:88%;text-align:center}
 </style>
 </head>
 <body>
@@ -176,7 +159,7 @@ footer button{background:none;border:none;color:var(--mute);text-decoration:unde
   <div class="card mirror-zone">
     <h2 style="text-align:left"><span class="ic">🪞</span>毒舌鏡子 <small>Roast Mirror</small></h2>
     <button class="big-btn" id="mirrorBtn">🪞 照鏡子<small>ROAST ME</small></button>
-    <div class="lvtabs"><span>罵度</span><button data-lv="roast">🐍 毒舌</button><button data-lv="hell">🔥 地獄</button></div>
+    <div class="lvtabs"><span>罵度</span><button data-lv="roast">🐍 毒舌</button><button data-lv="hell">🔥 地獄</button><button data-lv="devil">💀 魔鬼</button></div>
     <div class="mirror-note" id="mirrorNote">專挑你最近最爛的那一項開罵，罵完附解藥。</div>
   </div>
 
@@ -187,7 +170,7 @@ footer button{background:none;border:none;color:var(--mute);text-decoration:unde
     <div class="row" style="margin-top:12px">
       <button class="btn" id="saveReview" style="flex:1">送出本次錄影檢查</button>
     </div>
-    <div class="kill">已斬首 <b id="killCount">0</b> / 5 項<span style="color:var(--mute);font-weight:500;font-size:0.98rem">（連續兩次評「已修正」才算）</span></div>
+    <div class="kill">已斬首 <b id="killCount">0</b> / 5 項<span style="color:var(--mute);font-weight:500;font-size:.72rem">（連續兩次評「已修正」才算）</span></div>
     <div class="fineprint">評分：慘不忍睹 3 · 還是有 2 · 偶爾犯 1 · 已修正 0。下方小長條是最近 8 次的紀錄，越矮越好。</div>
   </div>
 
@@ -201,7 +184,8 @@ footer button{background:none;border:none;color:var(--mute);text-decoration:unde
   <div class="card">
     <h2><span class="ic">💬</span>語錄庫 <small>Quote Arsenal</small></h2>
     <div class="qtabs">
-      <button data-q="hell" class="on">🔥 地獄</button>
+      <button data-q="devil" class="on">💀 魔鬼</button>
+      <button data-q="hell">🔥 地獄</button>
       <button data-q="roast">🐍 毒舌</button>
       <button data-q="hype">💥 勵志</button>
       <button data-q="fail">⏰ 偷懶</button>
@@ -269,6 +253,10 @@ const F=[
          "重心腳軟趴趴，地板的力全被你的膝蓋吃掉了。",
          "評審看到的不是拉丁，是一個蹲著找鑰匙的人。",
          "腿不直，整個人就像沒充飽的充氣人偶。"],
+  devil:["膝蓋又彎了。練了這麼久還坐在腿上，你練的到底是拉丁，還是深蹲？",
+         "重心腳不鎖直，你上場就是一灘軟掉的麵條，評審連分數都懶得給。",
+         "老師講幾百次了還彎，不是你做不到，是你根本沒在聽。",
+         "1/10 你要用這雙軟腳上台？那乾脆在家看別人跳就好。"],
   hell:["膝蓋彎成這樣，評審以為你是來表演蹲馬桶的。",
          "重心腳沒鎖直，你不是在跳拉丁，是在演一隻腿軟的鴨子。",
          "1/10 上場還坐在腿上？你是去比賽，還是去排隊領便當？",
@@ -278,6 +266,10 @@ const F=[
          "屁股往後、胸往前，你是在跳舞還是在扮問號？",
          "肋骨外翻到可以掛衣服了，收進來。",
          "從側面看，你像一座比薩斜塔在跳恰恰。"],
+  devil:["身體歪成這樣也敢叫中軸？那是一條被踩過的吸管。",
+         "屁股翹、肋骨翻、頭往前，三樣一起犯，你是來集點的嗎？",
+         "背靠牆一分鐘都站不好，你哪來的臉在舞池中間轉圈？",
+         "側面錄影拿出來自己看，看完還覺得可以，那是你眼睛有問題。"],
   hell:["屁股往後翹、胸往前挺，側面看就是一隻煮熟的蝦子在跳舞。",
          "中軸歪成這樣，GPS 都要幫你重新規劃路線。",
          "肋骨外翻成這樣，評審以為你衣服裡塞了一口鍋。",
@@ -287,6 +279,10 @@ const F=[
          "腳出去了、人還在原地，重心請假了嗎？",
          "每一步都沒站到底，難怪身體要用晃的來補。",
          "你的重心像房仲，兩邊都想要，兩邊都沒到。"],
+  devil:["重心永遠卡在中間，你不是在跳舞，是在原地發抖。",
+         "一步都站不穩就急著下一步，你的舞跟你的藉口一樣，全都沒落地。",
+         "停格兩拍都撐不住，比賽一分半鐘你打算怎麼活？",
+         "身體一直晃來補重心，評審看的是舞，不是你在搖晃求救。"],
   hell:["重心沒上腳就出下一步，你是在跳舞還是在冰上滑倒？",
          "身體晃成這樣，不是舞步，是地震速報。",
          "腳到了、重心沒到，身體永遠慢半拍，跟你的藉口一樣。",
@@ -296,6 +292,10 @@ const F=[
          "肩膀聳到耳朵旁邊，是要跟耳環講悄悄話？",
          "手是手、背是背，各跳各的，分居很久了吧。",
          "這不是拉丁手，是在路邊攔計程車。"],
+  devil:["手臂軟成這樣，跳給誰看？連你自己都不想看吧。",
+         "肩膀又聳上去了，脖子不見了，整個人縮成一團，叫什麼拉丁。",
+         "手跟背完全斷線，兩隻手就是隨便甩的擺設，難看。",
+         "這種手，評審一眼就判你基本功不及格，後面不用看了。"],
   hell:["手臂軟得像泡過水的油條，評審連一眼都懶得看。",
          "肩膀聳成這樣，脖子都被你吃掉了，你是烏龜嗎？",
          "手從手肘開始甩，這不是拉丁，是在趕蒼蠅。",
@@ -305,6 +305,10 @@ const F=[
          "下巴往前衝，是要先替身體進場嗎？",
          "一直看鏡子找自己，評審也在找你的中軸。",
          "轉個圈頭跟著甩，暈的不只你，還有觀眾。"],
+  devil:["頭晃得亂七八糟，你整支舞的氣勢就是這顆頭毀掉的。",
+         "下巴一直往前戳，像在找東西，台上沒有東西給你找。",
+         "又在看鏡子！你上台沒有鏡子，到時候是要看誰？",
+         "轉圈沒定點，甩完頭還要找方向，這種舞誰給分？"],
   hell:["頭晃得像夜市的彈簧娃娃，評審看完要吃暈車藥。",
          "下巴往前戳，你是在跳舞還是在聞隔壁的雞排？",
          "一直偷瞄鏡子，鏡子都想報警了。",
@@ -318,6 +322,13 @@ const HYPE=[
  "文勇老師少罵一句，就是你今天的獎金。",
  "膝蓋鎖直的那一秒，力量就從地板上來了。",
  "練到鏡子沒得罵，這個工具就可以退休了。"
+];
+const DEVIL_FAIL=[
+ "今天又沒練？你根本不想進步，只想被說「已經很好了」。",
+ "老師不罵你是他客氣，不是你跳得好。醒醒，起來練。",
+ "沙發上的你中軸最直，舞池上的你一塌糊塗。",
+ "30 分鐘都擠不出來，1/10 就別怪評審不給分。",
+ "每偷懶一天，你那些老毛病就多活一天。你在養它們嗎？"
 ];
 const HELL_FAIL=[
  "今天沒練？1/10 評審不會因為你累就少扣一分。",
@@ -606,7 +617,7 @@ function renderStats(){
 function renderLog(){
   const box=document.getElementById("log"); box.innerHTML="";
   const days=[...new Set([...Object.keys(D.sessions),...Object.keys(D.reviews)])].sort().reverse().slice(0,30);
-  if(!days.length){box.innerHTML='<div style="padding:14px 4px;color:#8A94A8;font-size:1.04rem">還沒有紀錄。今天就開練。</div>';
+  if(!days.length){box.innerHTML='<div style="padding:14px 4px;color:#8A94A8;font-size:.85rem">還沒有紀錄。今天就開練。</div>';
     return;}
   days.forEach(d=>{
     const s=D.sessions[d], r=D.reviews[d];
@@ -625,21 +636,21 @@ function nagIfSkipped(){
 
 /* ───────────────── 罵度 ───────────────── */
 const LV_KEY="ax100_roast_level";
-function lv(){try{return localStorage.getItem(LV_KEY)||"hell";}catch(e){return "hell";}}
-function R(f){return pick(lv()==="hell"?f.hell:f.roast);}
-function RF(){return pick(lv()==="hell"?HELL_FAIL:FAIL);}
+function lv(){try{return localStorage.getItem(LV_KEY)||"devil";}catch(e){return "devil";}}
+function R(f){return pick(f[lv()]||f.devil);}
+function RF(){const l=lv();return pick(l==="devil"?DEVIL_FAIL:l==="hell"?HELL_FAIL:FAIL);}
 function renderLevel(){document.querySelectorAll(".lvtabs button").forEach(b=>b.classList.toggle("on",b.dataset.lv===lv()));}
 document.querySelectorAll(".lvtabs button").forEach(b=>b.addEventListener("click",()=>{
   try{localStorage.setItem(LV_KEY,b.dataset.lv);}catch(e){}
-  renderLevel(); toast(b.dataset.lv==="hell"?"🔥 地獄模式：老師不罵，我來罵。":"🐍 毒舌模式：先留你一點面子。");}));
+  renderLevel(); toast({devil:"💀 魔鬼模式：不留面子，改到好為止。",hell:"🔥 地獄模式：老師不罵，我來罵。",roast:"🐍 毒舌模式：先留你一點面子。"}[b.dataset.lv]);}));
 renderLevel();
 
 /* ───────────────── QUOTES ───────────────── */
 function renderQuotes(mode){
   const box=document.getElementById("qlist"); box.innerHTML="";
-  if(mode==="roast"||mode==="hell"){F.forEach(f=>f[mode].forEach(r=>{const el=document.createElement("div");el.className="q";
+  if(mode==="roast"||mode==="hell"||mode==="devil"){F.forEach(f=>f[mode].forEach(r=>{const el=document.createElement("div");el.className="q";
     el.innerHTML=`<div class="zh">${r}</div><div class="fix">${f.fix}</div>`;box.appendChild(el);}));return;}
-  (mode==="hype"?HYPE:[...HELL_FAIL,...FAIL]).forEach(t=>{const el=document.createElement("div");el.className="q";el.innerHTML=`<div class="zh">${t}</div>`;box.appendChild(el);});
+  (mode==="hype"?HYPE:[...DEVIL_FAIL,...HELL_FAIL,...FAIL]).forEach(t=>{const el=document.createElement("div");el.className="q";el.innerHTML=`<div class="zh">${t}</div>`;box.appendChild(el);});
 }
 document.querySelectorAll(".qtabs button").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll(".qtabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");renderQuotes(b.dataset.q);}));
@@ -744,7 +755,7 @@ function renderAll(){renderSetTabs();renderDrills();renderFaults();renderStats()
 (async function(){
   load(); loadGhSettingsUI();
   try{await loadAndMergeFromRemote();}catch(e){}
-  renderAll(); renderQuotes("hell"); nagIfSkipped();
+  renderAll(); renderQuotes("devil"); nagIfSkipped();
 })();
 </script>
 </body>
