@@ -11,7 +11,7 @@ A roast-mode practice tracker for Latin dance stability, built in the style of [
 - **毒舌鏡子 Roast Mirror**: roasts your worst-rated fault that is still alive, gives the fix, then starts the matching drill from today's set.
 - **語錄庫**: roast lines (each paired with its fix), hype lines, and lines for skipped days.
 
-The roasts target technique, not the dancer.
+The roasts target technique, not the dancer. Text is sized for phone use (19px base), and every set, drill, fault and card has an icon.
 
 ## Published App
 
