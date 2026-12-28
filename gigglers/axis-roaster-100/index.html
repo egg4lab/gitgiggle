@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0B0E14">
+<title>中軸毒舌百日練 Axis-Roaster 100</title>
+<style>
+:root{
+  --ink:#0B0E14; --panel:#151B28; --panel2:#1C2434; --line:#2A3448;
+  --ember:#F2643B; --warn:#FFC93C; --bone:#EDEAE0; --mute:#8A94A8;
+  --ok:#3BC97A; --bad:#E4405F; --water:#4FA3E3; --rose:#E0559B;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{background:var(--ink);color:var(--bone);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;min-height:100vh;padding-bottom:56px}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+header{padding:26px 0 10px;text-align:center}
+.eyebrow{font-size:.68rem;letter-spacing:.35em;color:var(--rose);font-weight:700;text-transform:uppercase}
+h1{font-size:1.8rem;font-weight:900;letter-spacing:.06em;line-height:1.2;margin-top:6px}
+h1 .en{display:block;font-size:.72rem;letter-spacing:.3em;color:var(--mute);font-weight:600;margin-top:4px}
+.statusbar{display:flex;gap:8px;margin:16px 0 8px}
+.stat{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:1.45rem;font-weight:900}
+.stat span{font-size:.66rem;color:var(--mute);letter-spacing:.08em}
+.stat.hot b{color:var(--rose)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:14px 0}
+.card h2{font-size:.85rem;letter-spacing:.18em;color:var(--warn);font-weight:800;margin-bottom:10px}
+.card h2 small{color:var(--mute);letter-spacing:.05em;font-weight:500;margin-left:6px}
+.btn{background:var(--rose);border:none;border-radius:8px;color:#fff;font-family:inherit;font-weight:800;font-size:.9rem;padding:10px 18px;cursor:pointer;letter-spacing:.08em}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.btn.sm{padding:6px 10px;font-size:.75rem}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.row{display:flex;gap:8px;margin-bottom:8px}
+input[type=text],input[type=password]{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--bone);font-family:inherit;font-size:1rem;padding:10px;min-width:0}
+input:focus{outline:2px solid var(--warn);outline-offset:1px}
+/* set tabs */
+.settabs{display:flex;gap:6px;margin-bottom:10px}
+.settabs button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:7px 0;font-family:inherit;font-weight:800;font-size:.8rem;cursor:pointer}
+.settabs button.on{background:var(--rose);border-color:var(--rose);color:#fff}
+.settabs button.today{box-shadow:inset 0 -3px 0 var(--warn)}
+.set-title{font-size:1.15rem;font-weight:900}
+.set-sub{font-size:.76rem;color:var(--mute);margin:2px 0 10px}
+.drill{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.drill .ck{width:26px;height:26px;border-radius:7px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--ok);cursor:pointer;flex:none}
+.drill.done .ck{border-color:var(--ok);background:rgba(59,201,122,.12)}
+.drill .body{flex:1;min-width:0}
+.drill .nm{font-size:.9rem;font-weight:800}
+.drill.done .nm{color:var(--mute);text-decoration:line-through}
+.drill .tip{font-size:.72rem;color:var(--mute);margin-top:2px;line-height:1.45}
+.drill .min{font-size:.75rem;color:var(--warn);font-weight:800;width:40px;text-align:right;flex:none}
+.sum{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:.85rem}
+.sum b{color:var(--rose);font-size:1.15rem}
+.bar{height:12px;background:var(--panel2);border-radius:999px;overflow:hidden;border:1px solid var(--line);margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--rose),var(--warn));border-radius:999px;transition:width .4s}
+/* mirror */
+.mirror-zone{text-align:center}
+.big-btn{width:180px;height:180px;border-radius:50%;border:none;cursor:pointer;background:radial-gradient(circle at 32% 28%,#FF8AC0,var(--rose) 58%,#9C2A64);color:#fff;font-family:inherit;font-size:1.55rem;font-weight:900;letter-spacing:.1em;box-shadow:0 0 0 8px #24111B,0 0 0 10px #3A1A2B,0 14px 40px rgba(224,85,155,.35)}
+.big-btn:active{transform:scale(.94)}
+.big-btn small{display:block;font-size:.6rem;letter-spacing:.28em;font-weight:700;margin-top:6px;opacity:.85}
+.mirror-note{font-size:.74rem;color:var(--mute);margin-top:12px}
+/* faults */
+.fault{padding:10px 0;border-bottom:1px solid var(--line)}
+.fault .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fault .nm{font-size:.88rem;font-weight:800}
+.fault .badge{font-size:.66rem;font-weight:900;letter-spacing:.1em;padding:2px 8px;border-radius:999px;border:1px solid}
+.badge.b0{color:var(--ok);border-color:var(--ok)} .badge.b1{color:var(--water);border-color:var(--water)}
+.badge.b2{color:var(--warn);border-color:var(--warn)} .badge.b3{color:var(--bad);border-color:var(--bad)}
+.badge.bn{color:var(--mute);border-color:var(--line)}
+.seg{display:flex;gap:4px;margin-top:8px}
+.seg button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mute);border-radius:6px;padding:6px 0;font-family:inherit;font-size:.72rem;font-weight:800;cursor:pointer}
+.seg button.on[data-v="3"]{background:var(--bad);border-color:var(--bad);color:#fff}
+.seg button.on[data-v="2"]{background:var(--warn);border-color:var(--warn);color:#151B28}
+.seg button.on[data-v="1"]{background:var(--water);border-color:var(--water);color:#fff}
+.seg button.on[data-v="0"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.hist{display:flex;gap:3px;margin-top:6px;height:18px;align-items:flex-end}
+.hist i{flex:1;max-width:18px;border-radius:2px;background:var(--line)}
+.kill{margin-top:10px;font-size:.85rem;font-weight:800}
+.kill b{color:var(--ok);font-size:1.2rem}
+.fineprint{font-size:.68rem;color:var(--mute);margin-top:8px;line-height:1.5}
+/* log */
+.log{max-height:220px;overflow-y:auto}
+.log-row{display:flex;gap:10px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:.82rem;font-variant-numeric:tabular-nums}
+.log-row .d{color:var(--mute);width:96px}
+.log-row .s{width:28px;font-weight:900;color:var(--warn)}
+.log-row .m{flex:1}
+.log-row .j{font-weight:900}
+.j.ok{color:var(--ok)} .j.bad{color:var(--bad)}
+/* quotes */
+.qtabs{display:flex;gap:6px;margin-bottom:10px}
+.qtabs button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:7px 0;font-family:inherit;font-weight:800;font-size:.78rem;cursor:pointer}
+.qtabs button.on{background:var(--warn);border-color:var(--warn);color:#151B28}
+.qlist{max-height:300px;overflow-y:auto}
+.q{padding:10px 4px;border-bottom:1px dashed var(--line)}
+.q .zh{font-size:.9rem;font-weight:700;line-height:1.55}
+.q .fix{font-size:.74rem;color:var(--ok);margin-top:3px;line-height:1.45}
+/* overlays */
+.ovl{position:fixed;inset:0;background:rgba(6,8,12,.96);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.ovl.show{display:flex}
+.ovl-tag{font-size:.72rem;letter-spacing:.3em;color:var(--rose);font-weight:900}
+.ovl-title{font-size:1.5rem;font-weight:900;margin-top:6px}
+.ring{position:relative;width:150px;height:150px;margin:22px auto}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:900;font-variant-numeric:tabular-nums}
+.ovl-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;max-width:440px;margin-top:6px}
+.ovl-card .zh{font-size:1.05rem;font-weight:800;line-height:1.6}
+.ovl-card .fix{font-size:.82rem;color:var(--ok);margin-top:10px;line-height:1.55}
+.ovl-actions{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;justify-content:center}
+/* sync */
+.sync-status{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.sync-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.68rem;font-weight:800;border:1px solid;white-space:nowrap}
+.sync-badge.synced{color:var(--ok);border-color:var(--ok)} .sync-badge.pending{color:var(--warn);border-color:var(--warn)}
+.sync-badge.error{color:var(--bad);border-color:var(--bad)} .sync-badge.readonly{color:var(--mute);border-color:var(--mute)}
+#syncHint{font-size:.72rem;color:var(--mute)}
+footer{text-align:center;font-size:.66rem;color:var(--mute);padding:22px 0 8px}
+footer button{background:none;border:none;color:var(--mute);text-decoration:underline;font-size:.66rem;cursor:pointer;font-family:inherit}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:12px 18px;font-size:.85rem;font-weight:800;z-index:70;display:none;max-width:88%;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Latin Core Ops · Roast Mode</div>
+    <h1>中軸毒舌百日練<span class="en">AXIS-ROASTER 100</span></h1>
+  </header>
+
+  <div class="statusbar">
+    <div class="stat hot"><b id="stStreak">0</b><span>連續達標天數</span></div>
+    <div class="stat"><b id="stTotal">0</b><span>累計達標日</span></div>
+    <div class="stat"><b id="stMin">0</b><span>今日分鐘</span></div>
+  </div>
+
+  <!-- TODAY SET -->
+  <div class="card">
+    <h2>今日課表 <small>Rotation · 每天 30 分鐘以上</small></h2>
+    <div class="settabs" id="setTabs"></div>
+    <div class="set-title" id="setTitle"></div>
+    <div class="set-sub" id="setSub"></div>
+    <div id="drills"></div>
+    <div class="sum"><span>今日完成 <b id="doneMin">0</b> / <span id="goalMin">30</span> 分鐘</span><span id="doneJudge"></span></div>
+    <div class="bar"><i id="doneBar" style="width:0%"></i></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="runAll" style="flex:1">▶ 從第一個沒做的開練</button>
+    </div>
+    <div class="fineprint">按練習名稱會開計時器，時間到自動打勾；不想計時就直接點左邊方框打勾。達標＝當天完成 30 分鐘以上（週日則是送出一次錄影檢查）。</div>
+  </div>
+
+  <!-- MIRROR -->
+  <div class="card mirror-zone">
+    <h2 style="text-align:left">毒舌鏡子 <small>Roast Mirror</small></h2>
+    <button class="big-btn" id="mirrorBtn">照鏡子<small>ROAST ME</small></button>
+    <div class="mirror-note" id="mirrorNote">專挑你最近最爛的那一項開罵，罵完附解藥。</div>
+  </div>
+
+  <!-- FAULTS -->
+  <div class="card">
+    <h2>五大罪狀 <small>週日看錄影評分</small></h2>
+    <div id="faults"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="saveReview" style="flex:1">送出本次錄影檢查</button>
+    </div>
+    <div class="kill">已斬首 <b id="killCount">0</b> / 5 項<span style="color:var(--mute);font-weight:500;font-size:.75rem">（連續兩次評「已修正」才算）</span></div>
+    <div class="fineprint">評分：慘不忍睹 3 · 還是有 2 · 偶爾犯 1 · 已修正 0。下方小長條是最近 8 次的紀錄，越矮越好。</div>
+  </div>
+
+  <!-- LOG -->
+  <div class="card">
+    <h2>練習日誌 <small>Practice Log</small></h2>
+    <div class="log" id="log"></div>
+  </div>
+
+  <!-- QUOTES -->
+  <div class="card">
+    <h2>語錄庫 <small>Quote Arsenal</small></h2>
+    <div class="qtabs">
+      <button data-q="roast" class="on">毒舌諷刺</button>
+      <button data-q="hype">幽默勵志</button>
+      <button data-q="fail">偷懶喚醒</button>
+    </div>
+    <div class="qlist" id="qlist"></div>
+  </div>
+
+  <!-- SYNC -->
+  <div class="card">
+    <h2>雲端同步 <small>GitHub Sync</small></h2>
+    <div class="sync-status">
+      <span class="sync-badge readonly" id="syncBadge">唯讀</span>
+      <span id="syncHint">未設定 Token，資料僅存於本機瀏覽器。</span>
+    </div>
+    <div class="row"><input type="password" id="ghPat" placeholder="GitHub PAT (repo scope)" autocomplete="off"></div>
+    <div class="row"><input type="text" id="ghOwner" placeholder="owner"><input type="text" id="ghRepo" placeholder="repo"></div>
+    <div class="row"><input type="text" id="ghBranch" placeholder="branch"><input type="text" id="ghPath" placeholder="data file path"></div>
+    <div class="row"><button class="btn" id="ghSaveBtn">儲存設定</button><button class="btn ghost" id="ghSyncBtn">立即同步</button></div>
+    <div class="fineprint">Token 只存在這台裝置的瀏覽器裡，不會被提交到 repo。沒有 Token 仍可讀取雲端資料（唯讀）。</div>
+  </div>
+
+  <footer>
+    Axis-Roaster 100 · 罵的是動作，不是人。練到它沒得罵。<br>
+    <button id="wipe">清除全部資料</button>
+  </footer>
+</div>
+
+<!-- TIMER OVERLAY -->
+<div class="ovl" id="timerOvl">
+  <div class="ovl-tag" id="tTag">DRILL</div>
+  <div class="ovl-title" id="tTitle"></div>
+  <div class="ring">
+    <svg width="150" height="150" viewBox="0 0 150 150">
+      <circle cx="75" cy="75" r="64" fill="none" stroke="#2A3448" stroke-width="10"/>
+      <circle id="tArc" cx="75" cy="75" r="64" fill="none" stroke="#E0559B" stroke-width="10" stroke-linecap="round" stroke-dasharray="402.12" stroke-dashoffset="0"/>
+    </svg>
+    <div class="num" id="tNum">00:00</div>
+  </div>
+  <div class="ovl-card"><div class="zh" id="tZh"></div><div class="fix" id="tFix"></div></div>
+  <div class="ovl-actions">
+    <button class="btn ghost" id="tPause">暫停</button>
+    <button class="btn ghost" id="tQuit">放棄這項</button>
+    <button class="btn" id="tDone">提早完成 ✓</button>
+  </div>
+</div>
+
+<!-- MIRROR OVERLAY -->
+<div class="ovl" id="mirrorOvl">
+  <div class="ovl-tag" id="mTag">ROAST</div>
+  <div class="ovl-title" id="mTitle"></div>
+  <div class="ovl-card" style="margin-top:18px"><div class="zh" id="mZh"></div><div class="fix" id="mFix"></div></div>
+  <div class="ovl-actions">
+    <button class="btn ghost" id="mNext">再罵一句 ▸</button>
+    <button class="btn" id="mGo">閉嘴，我去練</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ───────────────── FAULTS & ROASTS ───────────────── */
+const F=[
+ {id:"knee",nm:"1. 重心腳膝蓋沒伸直",fix:"解藥：扶牆重心轉移，重心到哪腳那腳膝蓋就鎖直，4 拍換一次。",
+  roast:["膝蓋彎成這樣，你是在跳 Rumba 還是在等公車？",
+         "重心腳軟趴趴，地板的力全被你的膝蓋吃掉了。",
+         "評審看到的不是拉丁，是一個蹲著找鑰匙的人。",
+         "腿不直，整個人就像沒充飽的充氣人偶。"]},
+ {id:"stack",nm:"2. 骨盆、肋骨、頭沒疊直",fix:"解藥：背靠牆站 1 分鐘，腳跟、屁股、肩胛、後腦貼牆，肋骨收下，再離牆走 8 步。",
+  roast:["你的中軸不是一條線，是一根麻花捲。",
+         "屁股往後、胸往前，你是在跳舞還是在扮問號？",
+         "肋骨外翻到可以掛衣服了，收進來。",
+         "從側面看，你像一座比薩斜塔在跳恰恰。"]},
+ {id:"weight",nm:"3. 重心停在兩腳中間",fix:"解藥：停格 Rumba walk，每一步單腳站穩停 2 拍才出下一步。",
+  roast:["重心卡在兩腳中間，你是在跳舞還是在猶豫人生？",
+         "腳出去了、人還在原地，重心請假了嗎？",
+         "每一步都沒站到底，難怪身體要用晃的來補。",
+         "你的重心像房仲，兩邊都想要，兩邊都沒到。"]},
+ {id:"arm",nm:"4. 手臂沒從背出去、聳肩",fix:"解藥：背貼牆滑手 10 下，肩膀全程往下壓；想像手從肩胛骨長出去。",
+  roast:["手臂飄飄的，是在跟蚊子揮手嗎？",
+         "肩膀聳到耳朵旁邊，是要跟耳環講悄悄話？",
+         "手是手、背是背，各跳各的，分居很久了吧。",
+         "這不是拉丁手，是在路邊攔計程車。"]},
+ {id:"head",nm:"5. 頭沒定點、下巴往前",fix:"解藥：轉圈定點，眼睛盯一點，身體先轉頭最後；下巴往後收、頭頂往上頂。",
+  roast:["頭晃得像車上的搖頭公仔。",
+         "下巴往前衝，是要先替身體進場嗎？",
+         "一直看鏡子找自己，評審也在找你的中軸。",
+         "轉個圈頭跟著甩，暈的不只你，還有觀眾。"]}
+];
+const HYPE=[
+ "今天站直一次，明天評審就少扣一分。",
+ "中軸是練出來的，不是生出來的。今天又練了一層。",
+ "對拉：腳往下踩、頭頂往上頂，你今天比昨天高了一公分（氣勢上）。",
+ "30 分鐘換一條直直的軸，划算。",
+ "文勇老師少罵一句，就是你今天的獎金。",
+ "膝蓋鎖直的那一秒，力量就從地板上來了。",
+ "練到鏡子沒得罵，這個工具就可以退休了。"
+];
+const FAIL=[
+ "昨天沒練？膝蓋沒有忘記怎麼彎，它只是在等你忘記怎麼伸直。",
+ "斷了一天，中軸就回去當麻花捲。今天補回來。",
+ "比賽不會等你有空。今天先做 A 套前三項就好，動起來。",
+ "連續天數歸零。哀悼 3 秒，背靠牆站好。"
+];
+
+/* ───────────────── ROTATION ───────────────── */
+const WARM={nm:"共用暖身",min:5,tip:"腳踝繞圈、背靠牆站 1 分鐘、扶牆重心轉移、收下巴 5 次",f:null};
+const SETS={
+ A:{title:"A 套 · 下盤日",sub:"直腿＋重心轉移 · 週一、週四",drills:[WARM,
+   {nm:"扶牆重心轉移",min:5,tip:"4 拍換一次，重心腳膝蓋鎖直",f:"knee"},
+   {nm:"單腳直腿站",min:3,tip:"左右各 30 秒 × 3，站不住先扶",f:"knee"},
+   {nm:"停格 Rumba walk",min:8,tip:"前進 8 步、後退 8 步，每步停 2 拍",f:"weight"},
+   {nm:"原地 Cucaracha 慢做",min:4,tip:"每個動作做到底",f:"weight"},
+   {nm:"帶音樂 Rumba／Cha Cha 基本步",min:7,tip:"只想一件事：重心腳伸直",f:"knee"}]},
+ B:{title:"B 套 · 中軸日",sub:"身體疊直＋頭 · 週二、週五",drills:[WARM,
+   {nm:"背靠牆站＋離牆走",min:6,tip:"站 1 分鐘、離牆走 8 步，× 3",f:"stack"},
+   {nm:"頭頂放書走",min:6,tip:"前進、後退；掉了就重來",f:"stack"},
+   {nm:"收下巴",min:2,tip:"停 10 秒 × 5，頭頂往上頂",f:"head"},
+   {nm:"轉圈定點",min:6,tip:"左右各 8 次，身體先轉頭最後",f:"head"},
+   {nm:"背對鏡子跳 Samba／Cha Cha",min:7,tip:"從側面錄，看頭有沒有往前跑",f:"head"}]},
+ C:{title:"C 套 · 上半身日",sub:"手臂＋全部整合 · 週三、週六",drills:[WARM,
+   {nm:"牆上滑手",min:4,tip:"10 下 × 2，肩膀全程往下壓",f:"arm"},
+   {nm:"彈力帶平拉",min:4,tip:"15 下 × 2，肩胛往後往下夾",f:"arm"},
+   {nm:"手臂從背出去",min:3,tip:"停 10 秒 × 5，指尖往遠處送",f:"arm"},
+   {nm:"停格 Rumba walk 加手臂",min:6,tip:"腳停格時手也從背後出去",f:"weight"},
+   {nm:"比賽套路完整跳 2 次",min:10,tip:"第一次想直腿＋疊直，第二次想手＋頭",f:"stack"}]},
+ R:{title:"週日 · 錄影檢查",sub:"同角度錄一段比賽套路，下面「五大罪狀」評分送出",drills:[
+   {nm:"同角度錄一段比賽套路",min:5,tip:"手機放同一個位置、同一個高度",f:null},
+   {nm:"看影片逐項評分",min:5,tip:"到下方五大罪狀點選分數，按送出",f:null},
+   {nm:"最爛那項加練",min:5,tip:"照「毒舌鏡子」給的解藥做",f:null}]}
+};
+const SET_BY_DAY={0:"R",1:"A",2:"B",3:"C",4:"A",5:"B",6:"C"};
+const GOAL=30;
+
+/* ───────────────── STORAGE ───────────────── */
+const KEY="ax100-data";
+let D={sessions:{},reviews:{},updatedAt:null}; // sessions:{date:{set,done:[idx],min}}, reviews:{date:[5 scores]}
+function load(){
+  try{const raw=localStorage.getItem(KEY); if(raw)D=JSON.parse(raw);}catch(e){}
+  if(!D.sessions)D.sessions={}; if(!D.reviews)D.reviews={};
+  if(!D.updatedAt)D.updatedAt=new Date(0).toISOString();
+}
+let saveTimer=null;
+function save(){
+  D.updatedAt=new Date().toISOString();
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){toast("⚠ 儲存失敗，資料僅在本次有效");}
+    pushLocalChange();
+  },250);
+}
+
+/* ───────────────── DATE HELPERS ───────────────── */
+const pad=n=>String(n).padStart(2,"0");
+const dstr=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>dstr(new Date());
+function addDays(s,n){const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return dstr(d);}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ───────────────── TODAY SET ───────────────── */
+let curSet=SET_BY_DAY[new Date().getDay()];
+function sess(){
+  const t=today();
+  if(!D.sessions[t])D.sessions[t]={set:curSet,done:[],min:0};
+  return D.sessions[t];
+}
+function recalc(s){
+  const set=SETS[s.set]; s.min=s.done.reduce((a,i)=>a+(set.drills[i]?set.drills[i].min:0),0);
+}
+function dayOk(d){
+  const s=D.sessions[d];
+  return (s&&s.min>=GOAL)||!!D.reviews[d];
+}
+function renderSetTabs(){
+  const box=document.getElementById("setTabs"); box.innerHTML="";
+  const todaySet=SET_BY_DAY[new Date().getDay()];
+  [["A","A 下盤"],["B","B 中軸"],["C","C 上半身"],["R","週日檢查"]].forEach(([k,l])=>{
+    const b=document.createElement("button"); b.textContent=l;
+    if(k===curSet)b.classList.add("on"); if(k===todaySet)b.classList.add("today");
+    b.onclick=()=>{
+      const s=D.sessions[today()];
+      if(s&&s.done.length&&s.set!==k&&!confirm("今天已經在練別套，換套會清掉今天的打勾，確定？"))return;
+      curSet=k;
+      if(s&&s.set!==k){s.set=k;s.done=[];recalc(s);save();}
+      renderAll();
+    };
+    box.appendChild(b);
+  });
+}
+function renderDrills(){
+  const s=D.sessions[today()];
+  if(s)curSet=s.set;
+  const set=SETS[curSet], done=s?s.done:[];
+  document.getElementById("setTitle").textContent=set.title;
+  document.getElementById("setSub").textContent=set.sub;
+  const box=document.getElementById("drills"); box.innerHTML="";
+  set.drills.forEach((dr,i)=>{
+    const el=document.createElement("div"); el.className="drill"+(done.includes(i)?" done":"");
+    el.innerHTML=`<div class="ck">${done.includes(i)?"✓":""}</div><div class="body"><div class="nm">${dr.nm}</div><div class="tip">${dr.tip}</div></div><div class="min">${dr.min} 分</div>`;
+    el.querySelector(".ck").onclick=()=>toggleDone(i);
+    el.querySelector(".body").onclick=()=>startTimer(i);
+    box.appendChild(el);
+  });
+  const goal=curSet==="R"?15:GOAL, m=s?s.min:0;
+  document.getElementById("goalMin").textContent=goal;
+  document.getElementById("doneMin").textContent=m;
+  document.getElementById("stMin").textContent=m;
+  document.getElementById("doneBar").style.width=Math.min(100,m/goal*100)+"%";
+  const j=document.getElementById("doneJudge");
+  if(dayOk(today())){j.className="j ok";j.textContent="✓ 今日達標";}
+  else{j.className="j";j.style.color="var(--mute)";j.textContent=curSet==="R"?"送出錄影檢查即達標":`還差 ${Math.max(0,GOAL-m)} 分`;}
+}
+function toggleDone(i){
+  const s=sess(); s.set=curSet;
+  const was=dayOk(today());
+  const k=s.done.indexOf(i);
+  if(k>=0)s.done.splice(k,1); else s.done.push(i);
+  recalc(s); save(); renderAll();
+  if(!was&&dayOk(today()))celebrate();
+}
+function celebrate(){
+  const st=streaks().cur;
+  toast(`🔥 今日達標！連續 ${st} 天。`+(st>=100?" 👑 百日中軸大師":st>=10&&st%10===0?` 🏆 ${st} 天關卡`:""));
+}
+
+/* ───────────────── TIMER ───────────────── */
+let tIdx=-1,tLeft=0,tTotal=0,tInt=null,tPaused=false,tChain=false;
+const TCIRC=402.12;
+function startTimer(i,chain){
+  const dr=SETS[curSet].drills[i]; if(!dr)return;
+  tIdx=i; tTotal=dr.min*60; tLeft=tTotal; tPaused=false; tChain=!!chain;
+  document.getElementById("tTag").textContent=`DRILL ${i+1} / ${SETS[curSet].drills.length}`;
+  document.getElementById("tTitle").textContent=dr.nm;
+  const f=dr.f?F.find(x=>x.id===dr.f):null;
+  document.getElementById("tZh").textContent=f?pick(f.roast):pick(HYPE);
+  document.getElementById("tFix").textContent=dr.tip;
+  document.getElementById("tPause").textContent="暫停";
+  document.getElementById("timerOvl").classList.add("show");
+  paintTimer(); clearInterval(tInt); tInt=setInterval(tickTimer,1000);
+}
+function paintTimer(){
+  const m=Math.floor(tLeft/60),s=tLeft%60;
+  document.getElementById("tNum").textContent=`${pad(m)}:${pad(s)}`;
+  document.getElementById("tArc").style.strokeDashoffset=TCIRC*(1-tLeft/tTotal);
+}
+function tickTimer(){
+  if(tPaused)return;
+  tLeft--;
+  if(tLeft===60||tLeft===Math.floor(tTotal/2)){ // mid-drill nag
+    const dr=SETS[curSet].drills[tIdx], f=dr.f?F.find(x=>x.id===dr.f):null;
+    document.getElementById("tZh").textContent=f&&Math.random()<.6?pick(f.roast):pick(HYPE);
+  }
+  if(tLeft<=0){tLeft=0;paintTimer();finishTimer();return;}
+  paintTimer();
+}
+function beep(){
+  try{const c=new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.25,0.5].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);
+      g.gain.setValueAtTime(.2,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.2);o.start(c.currentTime+t);o.stop(c.currentTime+t+.21);});
+  }catch(e){}
+  if(navigator.vibrate)navigator.vibrate([200,100,200]);
+}
+function finishTimer(){
+  clearInterval(tInt); beep();
+  const s=sess(); s.set=curSet; const was=dayOk(today());
+  if(!s.done.includes(tIdx))s.done.push(tIdx);
+  recalc(s); save();
+  document.getElementById("timerOvl").classList.remove("show");
+  renderAll();
+  if(!was&&dayOk(today()))celebrate(); else toast("✓ "+SETS[curSet].drills[tIdx].nm+" 完成");
+  if(tChain){const nx=nextUndone(); if(nx>=0)setTimeout(()=>startTimer(nx,true),1500);}
+}
+function nextUndone(){
+  const s=D.sessions[today()], done=s?s.done:[];
+  return SETS[curSet].drills.findIndex((_,i)=>!done.includes(i));
+}
+document.getElementById("tPause").onclick=()=>{tPaused=!tPaused;document.getElementById("tPause").textContent=tPaused?"繼續":"暫停";};
+document.getElementById("tQuit").onclick=()=>{clearInterval(tInt);document.getElementById("timerOvl").classList.remove("show");toast(pick(FAIL));};
+document.getElementById("tDone").onclick=()=>{tChain=false;finishTimer();};
+document.getElementById("runAll").onclick=()=>{
+  const nx=nextUndone(); if(nx<0){toast("今天這套全做完了，去照鏡子挑一項加練。");return;}
+  startTimer(nx,true);
+};
+
+/* ───────────────── FAULT REVIEW ───────────────── */
+const LBL=["已修正","偶爾犯","還是有","慘不忍睹"];
+let draft=[null,null,null,null,null];
+function reviewDates(){return Object.keys(D.reviews).sort();}
+function latestScores(){const ds=reviewDates();return ds.length?D.reviews[ds[ds.length-1]]:null;}
+function killed(i){const ds=reviewDates();if(ds.length<2)return false;
+  return D.reviews[ds[ds.length-1]][i]===0&&D.reviews[ds[ds.length-2]][i]===0;}
+function renderFaults(){
+  const box=document.getElementById("faults"); box.innerHTML="";
+  const last=latestScores(), ds=reviewDates().slice(-8);
+  if(D.reviews[today()]&&draft.every(v=>v===null))draft=D.reviews[today()].slice();
+  F.forEach((f,i)=>{
+    const sc=last?last[i]:null;
+    const el=document.createElement("div"); el.className="fault";
+    const badge=killed(i)?'<span class="badge b0">斬首 ✓</span>':sc==null?'<span class="badge bn">未評</span>':`<span class="badge b${sc}">${LBL[sc]}</span>`;
+    el.innerHTML=`<div class="hd"><span class="nm">${f.nm}</span>${badge}</div>`;
+    const seg=document.createElement("div"); seg.className="seg";
+    [3,2,1,0].forEach(v=>{const b=document.createElement("button");b.dataset.v=v;b.textContent=LBL[v];
+      if(draft[i]===v)b.classList.add("on");
+      b.onclick=()=>{draft[i]=v;renderFaults();};seg.appendChild(b);});
+    el.appendChild(seg);
+    const h=document.createElement("div"); h.className="hist";
+    ds.forEach(d=>{const v=D.reviews[d][i];const bar=document.createElement("i");
+      bar.style.height=(v*5+3)+"px";bar.style.background=["#3BC97A","#4FA3E3","#FFC93C","#E4405F"][v];bar.title=d+" "+LBL[v];h.appendChild(bar);});
+    el.appendChild(h);
+    box.appendChild(el);
+  });
+  document.getElementById("killCount").textContent=F.filter((_,i)=>killed(i)).length;
+}
+document.getElementById("saveReview").onclick=()=>{
+  if(draft.some(v=>v===null)){toast("五項都要評，別只挑好看的評。");return;}
+  const prev=latestScores(), was=dayOk(today()), prevKills=F.filter((_,i)=>killed(i)).length;
+  D.reviews[today()]=draft.slice(); save();
+  let msg="已送出。";
+  if(prev){const better=draft.filter((v,i)=>v<prev[i]).length, worse=draft.filter((v,i)=>v>prev[i]).length;
+    msg=better&&!worse?`進步 ${better} 項，鏡子快沒得罵了。`:worse?`退步 ${worse} 項，鏡子要開罵了。`:"跟上次一樣，下週加油。";}
+  const kills=F.filter((_,i)=>killed(i)).length;
+  if(kills>prevKills)msg+=` 斬首 ${kills}/5！`;
+  if(kills===5)msg="👑 五項全斬首！中軸筆直，去比賽嚇評審。";
+  renderAll(); toast(msg);
+  if(!was&&dayOk(today()))setTimeout(celebrate,3300);
+};
+
+/* ───────────────── MIRROR ───────────────── */
+let mFault=null;
+function worstFault(){
+  const last=latestScores();
+  if(!last)return pick(F);
+  const alive=F.map((f,i)=>({f,i,v:last[i]})).filter(x=>!killed(x.i));
+  if(!alive.length)return null;
+  const mx=Math.max(...alive.map(x=>x.v));
+  return pick(alive.filter(x=>x.v===mx)).f;
+}
+function showMirror(){
+  mFault=worstFault();
+  if(!mFault){
+    document.getElementById("mTag").textContent="NOTHING TO ROAST";
+    document.getElementById("mTitle").textContent="五項全斬首";
+    document.getElementById("mZh").textContent="鏡子找不到可以罵的地方，它很不爽。";
+    document.getElementById("mFix").textContent="維持：每週錄一次影，別讓罪狀復活。";
+  }else{
+    document.getElementById("mTag").textContent="ROAST · 最該修的那一項";
+    document.getElementById("mTitle").textContent=mFault.nm;
+    document.getElementById("mZh").textContent=pick(mFault.roast);
+    document.getElementById("mFix").textContent=mFault.fix;
+  }
+  document.getElementById("mirrorOvl").classList.add("show");
+}
+document.getElementById("mirrorBtn").onclick=showMirror;
+document.getElementById("mNext").onclick=()=>{if(mFault)document.getElementById("mZh").textContent=pick(mFault.roast);};
+document.getElementById("mGo").onclick=()=>{
+  document.getElementById("mirrorOvl").classList.remove("show");
+  if(!mFault)return;
+  const set=SETS[curSet], i=set.drills.findIndex(d=>d.f===mFault.id);
+  if(i>=0){startTimer(i);}else toast("今天這套沒練這項，記得明天的課表。");
+};
+
+/* ───────────────── STATS / LOG ───────────────── */
+function streaks(){
+  const days=new Set([...Object.keys(D.sessions),...Object.keys(D.reviews)]);
+  let total=0; days.forEach(d=>{if(dayOk(d))total++;});
+  let cur=0, d=today();
+  if(!dayOk(d))d=addDays(d,-1);          // today not done yet doesn't break the streak
+  while(dayOk(d)){cur++;d=addDays(d,-1);}
+  return {cur,total};
+}
+function renderStats(){
+  const s=streaks();
+  document.getElementById("stStreak").textContent=s.cur;
+  document.getElementById("stTotal").textContent=s.total;
+}
+function renderLog(){
+  const box=document.getElementById("log"); box.innerHTML="";
+  const days=[...new Set([...Object.keys(D.sessions),...Object.keys(D.reviews)])].sort().reverse().slice(0,30);
+  if(!days.length){box.innerHTML='<div style="padding:14px 4px;color:#8A94A8;font-size:.8rem">還沒有紀錄。今天就開練。</div>';
+    return;}
+  days.forEach(d=>{
+    const s=D.sessions[d], r=D.reviews[d];
+    const row=document.createElement("div"); row.className="log-row";
+    const ok=dayOk(d);
+    row.innerHTML=`<span class="d">${d}</span><span class="s">${s?s.set:"R"}</span><span class="m">${s?s.min+" 分":""}${r?" · 錄影檢查":""}</span><span class="j ${ok?"ok":"bad"}">${ok?"✓":"✗"}</span>`;
+    box.appendChild(row);
+  });
+}
+function nagIfSkipped(){
+  const y=addDays(today(),-1), days=Object.keys(D.sessions).concat(Object.keys(D.reviews));
+  if(days.length&&!dayOk(y)&&!D.sessions[today()]){
+    document.getElementById("mirrorNote").textContent="昨天沒達標。"+pick(FAIL);
+  }
+}
+
+/* ───────────────── QUOTES ───────────────── */
+function renderQuotes(mode){
+  const box=document.getElementById("qlist"); box.innerHTML="";
+  if(mode==="roast"){F.forEach(f=>f.roast.forEach(r=>{const el=document.createElement("div");el.className="q";
+    el.innerHTML=`<div class="zh">${r}</div><div class="fix">${f.fix}</div>`;box.appendChild(el);}));return;}
+  (mode==="hype"?HYPE:FAIL).forEach(t=>{const el=document.createElement("div");el.className="q";el.innerHTML=`<div class="zh">${t}</div>`;box.appendChild(el);});
+}
+document.querySelectorAll(".qtabs button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".qtabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");renderQuotes(b.dataset.q);}));
+
+/* ───────────────── GITHUB SYNC ───────────────── */
+const GH_KEYS={pat:"ax100GithubPat",owner:"ax100GithubOwner",repo:"ax100GithubRepo",branch:"ax100GithubBranch",path:"ax100GithubPath"};
+const GH_DEFAULT={owner:"egg4lab",repo:"gitgiggle",branch:"main",path:"gigglers/axis-roaster-100/ax100-state.json"};
+let remoteSha=null, syncBusy=false;
+function ghSettings(){const o={};for(const k in GH_KEYS)o[k]=localStorage.getItem(GH_KEYS[k])||GH_DEFAULT[k]||"";return o;}
+function saveGhSettings(){
+  localStorage.setItem(GH_KEYS.pat,document.getElementById("ghPat").value.trim());
+  ["owner","repo","branch","path"].forEach(k=>localStorage.setItem(GH_KEYS[k],document.getElementById("gh"+k[0].toUpperCase()+k.slice(1)).value.trim()||GH_DEFAULT[k]));
+  remoteSha=null; const s=ghSettings();
+  setSyncStatus(s.pat?"pending":"readonly",s.pat?"設定已儲存，下次變更時自動同步。":"設定已儲存。未提供 Token，僅本機使用。");
+  toast("雲端同步設定已儲存");
+}
+function loadGhSettingsUI(){const s=ghSettings();
+  document.getElementById("ghPat").value=s.pat;document.getElementById("ghOwner").value=s.owner;
+  document.getElementById("ghRepo").value=s.repo;document.getElementById("ghBranch").value=s.branch;
+  document.getElementById("ghPath").value=s.path;setSyncStatus(s.pat?"pending":"readonly");}
+function setSyncStatus(st,hint){const b=document.getElementById("syncBadge");
+  b.className="sync-badge "+st;b.textContent={synced:"已同步",pending:"待同步",error:"同步失敗",readonly:"唯讀"}[st]||st;
+  if(hint)document.getElementById("syncHint").textContent=hint;}
+const rawUrl=s=>`https://raw.githubusercontent.com/${s.owner}/${s.repo}/${s.branch}/${s.path}`;
+async function fetchRemote(){
+  const s=ghSettings();
+  const res=await fetch(rawUrl(s)+"?t="+Date.now(),{cache:"no-store"});
+  if(!res.ok){if(res.status===404)return {data:{sessions:{},reviews:{},updatedAt:new Date(0).toISOString()},sha:null};throw new Error("讀取雲端失敗 ("+res.status+")");}
+  const data=await res.json(); let sha=null;
+  if(s.pat){try{const a=await fetch(`https://api.github.com/repos/${s.owner}/${s.repo}/contents/${s.path}?ref=${s.branch}`,{headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+s.pat}});if(a.ok)sha=(await a.json()).sha;}catch(e){}}
+  return {data:{sessions:data.sessions||{},reviews:data.reviews||{},updatedAt:data.updatedAt||new Date(0).toISOString()},sha};
+}
+function mergeData(local,remote){
+  const ln=new Date(local.updatedAt||0)>=new Date(remote.updatedAt||0);
+  const p=ln?local:remote, s=ln?remote:local;
+  // per-date union; same-date conflict → newer side; sessions keep the longer practice
+  const sessions={...s.sessions};
+  for(const d in p.sessions){const a=p.sessions[d],b=sessions[d];sessions[d]=!b||a.min>=b.min?a:b;}
+  return {sessions,reviews:{...s.reviews,...p.reviews},updatedAt:p.updatedAt||new Date().toISOString()};
+}
+async function pushRemote(data,retry=true){
+  const s=ghSettings(); if(!s.pat){setSyncStatus("readonly","沒有 Token，僅本機儲存");return false;}
+  const content=btoa(unescape(encodeURIComponent(JSON.stringify({sessions:data.sessions,reviews:data.reviews,updatedAt:data.updatedAt},null,2)+"\n")));
+  try{const r=await fetchRemote();remoteSha=r.sha;}catch(e){}
+  const body={message:"Update axis-roaster-100 data",content,branch:s.branch}; if(remoteSha)body.sha=remoteSha;
+  const res=await fetch(`https://api.github.com/repos/${s.owner}/${s.repo}/contents/${s.path}`,{method:"PUT",
+    headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+s.pat,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(!res.ok){const err=await res.json().catch(()=>({}));
+    if(retry&&(res.status===409||res.status===422)){remoteSha=null;return pushRemote(data,false);}
+    throw new Error(err.message||"推送失敗 ("+res.status+")");}
+  remoteSha=((await res.json()).content||{}).sha;
+  setSyncStatus("synced","上次同步 "+new Date().toLocaleString()); return true;
+}
+async function pushLocalChange(){
+  if(syncBusy)return; const s=ghSettings(); if(!s.pat){setSyncStatus("readonly");return;}
+  syncBusy=true; setSyncStatus("pending","同步中…");
+  try{await pushRemote(D);}catch(e){setSyncStatus("error","同步失敗："+e.message+"（可按「立即同步」重試）");}
+  finally{syncBusy=false;}
+}
+async function syncNow(){
+  if(syncBusy){toast("同步進行中，請稍候");return;}
+  if(!ghSettings().pat){toast("請先輸入 Token");return;}
+  syncBusy=true; setSyncStatus("pending","同步中…");
+  try{const r=await fetchRemote();remoteSha=r.sha;D=mergeData(D,r.data);localStorage.setItem(KEY,JSON.stringify(D));
+    await pushRemote(D);renderAll();toast("雲端同步完成");}
+  catch(e){setSyncStatus("error",e.message);toast("❌ 同步失敗："+e.message);}
+  finally{syncBusy=false;}
+}
+async function loadAndMergeFromRemote(){
+  const s=ghSettings(); setSyncStatus(s.pat?"pending":"readonly","讀取雲端資料中…");
+  let r; try{r=await fetchRemote();remoteSha=r.sha;}catch(e){setSyncStatus("error","無法讀取雲端："+e.message+"（使用本機資料）");return;}
+  const merged=mergeData(D,r.data);
+  const changed=JSON.stringify(merged.sessions)!==JSON.stringify(D.sessions)||JSON.stringify(merged.reviews)!==JSON.stringify(D.reviews);
+  D=merged; if(changed){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
+  if(s.pat&&merged.updatedAt!==r.data.updatedAt){syncBusy=true;try{await pushRemote(D);}catch(e){setSyncStatus("error","合併成功但推送失敗："+e.message);}finally{syncBusy=false;}}
+  else setSyncStatus(s.pat?"synced":"readonly",s.pat?"已與雲端同步":"已從雲端讀取（無 Token，僅唯讀）");
+}
+document.getElementById("ghSaveBtn").onclick=saveGhSettings;
+document.getElementById("ghSyncBtn").onclick=syncNow;
+
+/* ───────────────── MISC / INIT ───────────────── */
+function toast(t){const el=document.getElementById("toast");el.textContent=t;el.style.display="block";clearTimeout(toast._t);toast._t=setTimeout(()=>el.style.display="none",3200);}
+document.getElementById("wipe").onclick=()=>{
+  if(!confirm("確定清除全部練習與評分紀錄？此動作無法復原。"))return;
+  D={sessions:{},reviews:{},updatedAt:new Date().toISOString()};draft=[null,null,null,null,null];
+  try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}
+  pushLocalChange(); renderAll(); toast("已清空。百日中軸，重新開打。");
+};
+function renderAll(){renderSetTabs();renderDrills();renderFaults();renderStats();renderLog();}
+(async function(){
+  load(); loadGhSettingsUI();
+  try{await loadAndMergeFromRemote();}catch(e){}
+  renderAll(); renderQuotes("roast"); nagIfSkipped();
+})();
+</script>
+</body>
+</html>
