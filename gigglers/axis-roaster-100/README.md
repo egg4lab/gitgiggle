@@ -21,7 +21,14 @@ The roasts target technique, not the dancer. Text uses the same sizes as Mouth-S
 
 ## Data storage
 
-Practice sessions and reviews are stored in `localStorage` under `ax100-data`. Use **清除全部資料** in the footer to wipe them.
+Practice records are append-only and cannot be cleared:
+
+- There is no clear or reset button.
+- A ticked drill stays ticked. Trying to untick it gets a roast instead.
+- Once today has a ticked drill, you can't switch to another set.
+- A submitted video review is locked for that day.
+
+Records are stored in `localStorage` under `ax100-data`, with a backup copy under `ax100-data-bak`. On load the two are merged, so losing one key loses nothing. Before every GitHub push the tool merges the copy in the repo first, so a new or emptied device can't overwrite older records.
 
 ## GitHub Sync
 
