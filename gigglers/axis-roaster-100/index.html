@@ -90,6 +90,11 @@ input:focus{outline:2px solid var(--warn);outline-offset:1px}
 .log-row .m{flex:1}
 .log-row .j{font-weight:900}
 .j.ok{color:var(--ok)} .j.bad{color:var(--bad)}
+/* 罵度 */
+.lvtabs{display:flex;gap:8px;align-items:center;margin-top:14px}
+.lvtabs span{font-weight:800;color:var(--mute);font-size:1.05rem}
+.lvtabs button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mute);border-radius:10px;padding:12px 0;font-family:inherit;font-weight:900;font-size:1.15rem;cursor:pointer}
+.lvtabs button.on{background:var(--bad);border-color:var(--bad);color:#fff}
 /* quotes */
 .qtabs{display:flex;gap:6px;margin-bottom:10px}
 .qtabs button{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:7px 0;font-family:inherit;font-weight:800;font-size:1.01rem;cursor:pointer}
@@ -171,6 +176,7 @@ footer button{background:none;border:none;color:var(--mute);text-decoration:unde
   <div class="card mirror-zone">
     <h2 style="text-align:left"><span class="ic">🪞</span>毒舌鏡子 <small>Roast Mirror</small></h2>
     <button class="big-btn" id="mirrorBtn">🪞 照鏡子<small>ROAST ME</small></button>
+    <div class="lvtabs"><span>罵度</span><button data-lv="roast">🐍 毒舌</button><button data-lv="hell">🔥 地獄</button></div>
     <div class="mirror-note" id="mirrorNote">專挑你最近最爛的那一項開罵，罵完附解藥。</div>
   </div>
 
@@ -195,7 +201,8 @@ footer button{background:none;border:none;color:var(--mute);text-decoration:unde
   <div class="card">
     <h2><span class="ic">💬</span>語錄庫 <small>Quote Arsenal</small></h2>
     <div class="qtabs">
-      <button data-q="roast" class="on">🐍 毒舌</button>
+      <button data-q="hell" class="on">🔥 地獄</button>
+      <button data-q="roast">🐍 毒舌</button>
       <button data-q="hype">💥 勵志</button>
       <button data-q="fail">⏰ 偷懶</button>
     </div>
@@ -261,27 +268,47 @@ const F=[
   roast:["膝蓋彎成這樣，你是在跳 Rumba 還是在等公車？",
          "重心腳軟趴趴，地板的力全被你的膝蓋吃掉了。",
          "評審看到的不是拉丁，是一個蹲著找鑰匙的人。",
-         "腿不直，整個人就像沒充飽的充氣人偶。"]},
+         "腿不直，整個人就像沒充飽的充氣人偶。"],
+  hell:["膝蓋彎成這樣，評審以為你是來表演蹲馬桶的。",
+         "重心腳沒鎖直，你不是在跳拉丁，是在演一隻腿軟的鴨子。",
+         "1/10 上場還坐在腿上？你是去比賽，還是去排隊領便當？",
+         "文勇老師不罵，你的膝蓋就以為自己很棒。我來罵：給我伸直！"]},
  {id:"stack",nm:"🧍 2. 骨盆、肋骨、頭沒疊直",fix:"解藥：背靠牆站 1 分鐘，腳跟、屁股、肩胛、後腦貼牆，肋骨收下，再離牆走 8 步。",
   roast:["你的中軸不是一條線，是一根麻花捲。",
          "屁股往後、胸往前，你是在跳舞還是在扮問號？",
          "肋骨外翻到可以掛衣服了，收進來。",
-         "從側面看，你像一座比薩斜塔在跳恰恰。"]},
+         "從側面看，你像一座比薩斜塔在跳恰恰。"],
+  hell:["屁股往後翹、胸往前挺，側面看就是一隻煮熟的蝦子在跳舞。",
+         "中軸歪成這樣，GPS 都要幫你重新規劃路線。",
+         "肋骨外翻成這樣，評審以為你衣服裡塞了一口鍋。",
+         "站不直還敢叫拉丁？乾脆改名叫「斜」丁。"]},
  {id:"weight",nm:"⚖️ 3. 重心停在兩腳中間",fix:"解藥：停格 Rumba walk，每一步單腳站穩停 2 拍才出下一步。",
   roast:["重心卡在兩腳中間，你是在跳舞還是在猶豫人生？",
          "腳出去了、人還在原地，重心請假了嗎？",
          "每一步都沒站到底，難怪身體要用晃的來補。",
-         "你的重心像房仲，兩邊都想要，兩邊都沒到。"]},
+         "你的重心像房仲，兩邊都想要，兩邊都沒到。"],
+  hell:["重心沒上腳就出下一步，你是在跳舞還是在冰上滑倒？",
+         "身體晃成這樣，不是舞步，是地震速報。",
+         "腳到了、重心沒到，身體永遠慢半拍，跟你的藉口一樣。",
+         "單腳都站不穩還想轉圈？先學會站，再來談跳。"]},
  {id:"arm",nm:"💪 4. 手臂沒從背出去、聳肩",fix:"解藥：背貼牆滑手 10 下，肩膀全程往下壓；想像手從肩胛骨長出去。",
   roast:["手臂飄飄的，是在跟蚊子揮手嗎？",
          "肩膀聳到耳朵旁邊，是要跟耳環講悄悄話？",
          "手是手、背是背，各跳各的，分居很久了吧。",
-         "這不是拉丁手，是在路邊攔計程車。"]},
+         "這不是拉丁手，是在路邊攔計程車。"],
+  hell:["手臂軟得像泡過水的油條，評審連一眼都懶得看。",
+         "肩膀聳成這樣，脖子都被你吃掉了，你是烏龜嗎？",
+         "手從手肘開始甩，這不是拉丁，是在趕蒼蠅。",
+         "背完全沒出力，兩隻手就是掛在曬衣架上的抹布。"]},
  {id:"head",nm:"🎯 5. 頭沒定點、下巴往前",fix:"解藥：轉圈定點，眼睛盯一點，身體先轉頭最後；下巴往後收、頭頂往上頂。",
   roast:["頭晃得像車上的搖頭公仔。",
          "下巴往前衝，是要先替身體進場嗎？",
          "一直看鏡子找自己，評審也在找你的中軸。",
-         "轉個圈頭跟著甩，暈的不只你，還有觀眾。"]}
+         "轉個圈頭跟著甩，暈的不只你，還有觀眾。"],
+  hell:["頭晃得像夜市的彈簧娃娃，評審看完要吃暈車藥。",
+         "下巴往前戳，你是在跳舞還是在聞隔壁的雞排？",
+         "一直偷瞄鏡子，鏡子都想報警了。",
+         "轉圈時頭比身體還晚甩，像脫水沒關好的洗衣機。"]}
 ];
 const HYPE=[
  "今天站直一次，明天評審就少扣一分。",
@@ -291,6 +318,13 @@ const HYPE=[
  "文勇老師少罵一句，就是你今天的獎金。",
  "膝蓋鎖直的那一秒，力量就從地板上來了。",
  "練到鏡子沒得罵，這個工具就可以退休了。"
+];
+const HELL_FAIL=[
+ "今天沒練？1/10 評審不會因為你累就少扣一分。",
+ "老師捨不得罵你，你就捨得偷懶？起來，背靠牆站好。",
+ "躺著滑手機的姿勢倒是很穩，怎麼一跳舞就站不直？",
+ "不練的每一天，你的膝蓋都在偷偷變回麻花捲。",
+ "你跟比賽之間只差 30 分鐘，而你選了沙發。"
 ];
 const FAIL=[
  "昨天沒練？膝蓋沒有忘記怎麼彎，它只是在等你忘記怎麼伸直。",
@@ -428,7 +462,7 @@ function startTimer(i,chain){
   document.getElementById("tTag").textContent=`DRILL ${i+1} / ${SETS[curSet].drills.length}`;
   document.getElementById("tTitle").textContent=dr.nm;
   const f=dr.f?F.find(x=>x.id===dr.f):null;
-  document.getElementById("tZh").textContent=f?pick(f.roast):pick(HYPE);
+  document.getElementById("tZh").textContent=f?R(f):pick(HYPE);
   document.getElementById("tFix").textContent=dr.tip;
   document.getElementById("tPause").textContent="暫停";
   document.getElementById("timerOvl").classList.add("show");
@@ -444,7 +478,7 @@ function tickTimer(){
   tLeft--;
   if(tLeft===60||tLeft===Math.floor(tTotal/2)){ // mid-drill nag
     const dr=SETS[curSet].drills[tIdx], f=dr.f?F.find(x=>x.id===dr.f):null;
-    document.getElementById("tZh").textContent=f&&Math.random()<.6?pick(f.roast):pick(HYPE);
+    document.getElementById("tZh").textContent=f&&Math.random()<.6?R(f):pick(HYPE);
   }
   if(tLeft<=0){tLeft=0;paintTimer();finishTimer();return;}
   paintTimer();
@@ -471,7 +505,7 @@ function nextUndone(){
   return SETS[curSet].drills.findIndex((_,i)=>!done.includes(i));
 }
 document.getElementById("tPause").onclick=()=>{tPaused=!tPaused;document.getElementById("tPause").textContent=tPaused?"繼續":"暫停";};
-document.getElementById("tQuit").onclick=()=>{clearInterval(tInt);document.getElementById("timerOvl").classList.remove("show");toast(pick(FAIL));};
+document.getElementById("tQuit").onclick=()=>{clearInterval(tInt);document.getElementById("timerOvl").classList.remove("show");toast(RF());};
 document.getElementById("tDone").onclick=()=>{tChain=false;finishTimer();};
 document.getElementById("runAll").onclick=()=>{
   const nx=nextUndone(); if(nx<0){toast("今天這套全做完了，去照鏡子挑一項加練。");return;}
@@ -541,13 +575,13 @@ function showMirror(){
   }else{
     document.getElementById("mTag").textContent="ROAST · 最該修的那一項";
     document.getElementById("mTitle").textContent=mFault.nm;
-    document.getElementById("mZh").textContent=pick(mFault.roast);
+    document.getElementById("mZh").textContent=R(mFault);
     document.getElementById("mFix").textContent=mFault.fix;
   }
   document.getElementById("mirrorOvl").classList.add("show");
 }
 document.getElementById("mirrorBtn").onclick=showMirror;
-document.getElementById("mNext").onclick=()=>{if(mFault)document.getElementById("mZh").textContent=pick(mFault.roast);};
+document.getElementById("mNext").onclick=()=>{if(mFault)document.getElementById("mZh").textContent=R(mFault);};
 document.getElementById("mGo").onclick=()=>{
   document.getElementById("mirrorOvl").classList.remove("show");
   if(!mFault)return;
@@ -585,16 +619,27 @@ function renderLog(){
 function nagIfSkipped(){
   const y=addDays(today(),-1), days=Object.keys(D.sessions).concat(Object.keys(D.reviews));
   if(days.length&&!dayOk(y)&&!D.sessions[today()]){
-    document.getElementById("mirrorNote").textContent="昨天沒達標。"+pick(FAIL);
+    document.getElementById("mirrorNote").textContent="昨天沒達標。"+RF();
   }
 }
+
+/* ───────────────── 罵度 ───────────────── */
+const LV_KEY="ax100_roast_level";
+function lv(){try{return localStorage.getItem(LV_KEY)||"hell";}catch(e){return "hell";}}
+function R(f){return pick(lv()==="hell"?f.hell:f.roast);}
+function RF(){return pick(lv()==="hell"?HELL_FAIL:FAIL);}
+function renderLevel(){document.querySelectorAll(".lvtabs button").forEach(b=>b.classList.toggle("on",b.dataset.lv===lv()));}
+document.querySelectorAll(".lvtabs button").forEach(b=>b.addEventListener("click",()=>{
+  try{localStorage.setItem(LV_KEY,b.dataset.lv);}catch(e){}
+  renderLevel(); toast(b.dataset.lv==="hell"?"🔥 地獄模式：老師不罵，我來罵。":"🐍 毒舌模式：先留你一點面子。");}));
+renderLevel();
 
 /* ───────────────── QUOTES ───────────────── */
 function renderQuotes(mode){
   const box=document.getElementById("qlist"); box.innerHTML="";
-  if(mode==="roast"){F.forEach(f=>f.roast.forEach(r=>{const el=document.createElement("div");el.className="q";
+  if(mode==="roast"||mode==="hell"){F.forEach(f=>f[mode].forEach(r=>{const el=document.createElement("div");el.className="q";
     el.innerHTML=`<div class="zh">${r}</div><div class="fix">${f.fix}</div>`;box.appendChild(el);}));return;}
-  (mode==="hype"?HYPE:FAIL).forEach(t=>{const el=document.createElement("div");el.className="q";el.innerHTML=`<div class="zh">${t}</div>`;box.appendChild(el);});
+  (mode==="hype"?HYPE:[...HELL_FAIL,...FAIL]).forEach(t=>{const el=document.createElement("div");el.className="q";el.innerHTML=`<div class="zh">${t}</div>`;box.appendChild(el);});
 }
 document.querySelectorAll(".qtabs button").forEach(b=>b.addEventListener("click",()=>{
   document.querySelectorAll(".qtabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");renderQuotes(b.dataset.q);}));
@@ -699,7 +744,7 @@ function renderAll(){renderSetTabs();renderDrills();renderFaults();renderStats()
 (async function(){
   load(); loadGhSettingsUI();
   try{await loadAndMergeFromRemote();}catch(e){}
-  renderAll(); renderQuotes("roast"); nagIfSkipped();
+  renderAll(); renderQuotes("hell"); nagIfSkipped();
 })();
 </script>
 </body>
