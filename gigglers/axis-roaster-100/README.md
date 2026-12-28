@@ -8,6 +8,7 @@ A roast-mode practice tracker for Latin dance stability, built in the style of [
 - **Drill timer**: tap a drill to start a countdown. It shows roast and hype lines, beeps and vibrates at the end, and ticks the drill off automatically. **▶ 從第一個沒做的開練** chains every drill that is still undone.
 - **達標 rule**: a day passes with ≥ 30 minutes done, or with a submitted Sunday video review. The tool tracks your streak and your total passing days.
 - **五大罪狀 review**: rate each fault on your weekly video (3 慘不忍睹 → 0 已修正) and see the last 8 ratings as mini bars. A fault counts as **斬首** (fixed) after two reviews in a row at 0.
+- **練習音樂 Practice music**: starting a drill (or **▶ 從第一個沒做的開練**) plays a random track. Add your own songs with **＋ 加入我的音樂**; they are kept in this browser's IndexedDB and never uploaded. With no songs added, it plays a random built-in beat at competition tempo (Cha Cha, Samba, Rumba, Paso Doble or Jive). Music pauses with the timer, **換一首 ⏭** skips, and it stops when you quit or finish the set. Auto-play can be turned off.
 - **毒舌鏡子 Roast Mirror**: roasts your worst-rated fault that is still alive, gives the fix, then starts the matching drill from today's set.
 - **罵度 Roast level**: 💀 魔鬼 (default), 🔥 地獄 or 🐍 毒舌, picked under the mirror button and stored in `localStorage` under `ax100_roast_level`. Each level has its own roast and skipped-day lines; 魔鬼 is the harshest.
 - **語錄庫**: 魔鬼, 地獄 and 毒舌 roast lines (each paired with its fix), hype lines, and lines for skipped days.
