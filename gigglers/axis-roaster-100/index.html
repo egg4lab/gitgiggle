@@ -131,7 +131,7 @@ input:focus{outline:2px solid var(--warn);outline-offset:1px}
 .sync-badge.error{color:var(--bad);border-color:var(--bad)} .sync-badge.readonly{color:var(--mute);border-color:var(--mute)}
 #syncHint{font-size:.72rem;color:var(--mute)}
 footer{text-align:center;font-size:.66rem;color:var(--mute);padding:22px 0 8px}
-footer button{background:none;border:none;color:var(--mute);text-decoration:underline;font-size:.66rem;cursor:pointer;font-family:inherit}
+footer .lock{display:inline-block;margin-top:6px;color:var(--warn)}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--ok);color:var(--ok);border-radius:10px;padding:12px 18px;font-size:.85rem;font-weight:800;z-index:70;display:none;max-width:88%;text-align:center}
 </style>
 </head>
@@ -231,7 +231,7 @@ footer button{background:none;border:none;color:var(--mute);text-decoration:unde
 
   <footer>
     Axis-Roaster 100 · 罵的是動作，不是人。練到它沒得罵。<br>
-    <button id="wipe">清除全部資料</button>
+    <span class="lock">🔒 紀錄只進不出：寫進去就刪不掉、改不了。想湮滅證據？門都沒有。</span>
   </footer>
 </div>
 
@@ -409,21 +409,26 @@ const SETS={
 };
 const SET_BY_DAY={0:"R",1:"A",2:"B",3:"C",4:"A",5:"B",6:"C"};
 const GOAL=30;
+const LOCK_LINES=["想偷改紀錄？做過就是做過，沒做的你也別想補假的。","打了勾就收不回來，跟你那條彎掉的中軸一樣，賴不掉。","刪紀錄？你刪得掉打勾，刪不掉鏡子裡那個歪掉的自己。","紀錄只進不出。真想要好看的數字，就去把下一項練完。"];
 
 /* ───────────────── STORAGE ───────────────── */
 const KEY="ax100-data";
 let D={sessions:{},reviews:{},updatedAt:null}; // sessions:{date:{set,done:[idx],min}}, reviews:{date:[5 scores]}
+const BAK="ax100-data-bak";
+function norm(x){x=x||{};return {sessions:x.sessions||{},reviews:x.reviews||{},updatedAt:x.updatedAt||new Date(0).toISOString()};}
 function load(){
-  try{const raw=localStorage.getItem(KEY); if(raw)D=JSON.parse(raw);}catch(e){}
-  if(!D.sessions)D.sessions={}; if(!D.reviews)D.reviews={};
-  if(!D.updatedAt)D.updatedAt=new Date(0).toISOString();
+  // records are append-only: main copy + backup copy are merged, never dropped
+  let a=null,b=null;
+  try{const r=localStorage.getItem(KEY); if(r)a=norm(JSON.parse(r));}catch(e){}
+  try{const r=localStorage.getItem(BAK); if(r)b=norm(JSON.parse(r));}catch(e){}
+  D=a&&b?mergeData(a,b):norm(a||b);
 }
 let saveTimer=null;
 function save(){
   D.updatedAt=new Date().toISOString();
   clearTimeout(saveTimer);
   saveTimer=setTimeout(()=>{
-    try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){toast("⚠ 儲存失敗，資料僅在本次有效");}
+    try{const j=JSON.stringify(D);localStorage.setItem(KEY,j);localStorage.setItem(BAK,j);}catch(e){toast("⚠ 儲存失敗，資料僅在本次有效");}
     pushLocalChange();
   },250);
 }
@@ -457,9 +462,9 @@ function renderSetTabs(){
     if(k===curSet)b.classList.add("on"); if(k===todaySet)b.classList.add("today");
     b.onclick=()=>{
       const s=D.sessions[today()];
-      if(s&&s.done.length&&s.set!==k&&!confirm("今天已經在練別套，換套會清掉今天的打勾，確定？"))return;
+      if(s&&s.done.length&&s.set!==k){toast(`今天已經開練 ${SETS[s.set].title.split(" ")[0]}，紀錄鎖死不准換。想換套？明天請早。`);return;}
       curSet=k;
-      if(s&&s.set!==k){s.set=k;s.done=[];recalc(s);save();}
+      if(s&&s.set!==k){s.set=k;recalc(s);save();}
       renderAll();
     };
     box.appendChild(b);
@@ -491,8 +496,8 @@ function renderDrills(){
 function toggleDone(i){
   const s=sess(); s.set=curSet;
   const was=dayOk(today());
-  const k=s.done.indexOf(i);
-  if(k>=0)s.done.splice(k,1); else s.done.push(i);
+  if(s.done.includes(i)){toast(pick(LOCK_LINES));return;}
+  s.done.push(i);
   recalc(s); save(); renderAll();
   if(!was&&dayOk(today()))celebrate();
 }
@@ -582,7 +587,7 @@ function renderFaults(){
     const seg=document.createElement("div"); seg.className="seg";
     [3,2,1,0].forEach(v=>{const b=document.createElement("button");b.dataset.v=v;b.textContent=LBL[v];
       if(draft[i]===v)b.classList.add("on");
-      b.onclick=()=>{draft[i]=v;renderFaults();};seg.appendChild(b);});
+      b.onclick=()=>{if(D.reviews[today()]){toast("今天已經評過了，分數鎖死。不爽？下週練好再來評。");return;}draft[i]=v;renderFaults();};seg.appendChild(b);});
     el.appendChild(seg);
     const h=document.createElement("div"); h.className="hist";
     ds.forEach(d=>{const v=D.reviews[d][i];const bar=document.createElement("i");
@@ -593,6 +598,7 @@ function renderFaults(){
   document.getElementById("killCount").textContent=F.filter((_,i)=>killed(i)).length;
 }
 document.getElementById("saveReview").onclick=()=>{
+  if(D.reviews[today()]){toast("今天已經評過了，分數鎖死。不爽？下週練好再來評。");return;}
   if(draft.some(v=>v===null)){toast("五項都要評，別只挑好看的評。");return;}
   const prev=latestScores(), was=dayOk(today()), prevKills=F.filter((_,i)=>killed(i)).length;
   D.reviews[today()]=draft.slice(); save();
@@ -745,8 +751,8 @@ async function diagnoseToken(s,putRes){
 }
 async function pushRemote(data,retry=true){
   const s=ghSettings(); if(!s.pat){setSyncStatus("readonly","沒有 Token，僅本機儲存");return false;}
+  try{const r=await fetchRemote();remoteSha=r.sha;const m=mergeData(data,r.data);if(data===D)D=m;data=m;}catch(e){}
   const content=btoa(unescape(encodeURIComponent(JSON.stringify({sessions:data.sessions,reviews:data.reviews,updatedAt:data.updatedAt},null,2)+"\n")));
-  try{const r=await fetchRemote();remoteSha=r.sha;}catch(e){}
   const body={message:"Update axis-roaster-100 data",content,branch:s.branch}; if(remoteSha)body.sha=remoteSha;
   const res=await fetch(`https://api.github.com/repos/${s.owner}/${s.repo}/contents/${s.path}`,{method:"PUT",
     headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+s.pat,"Content-Type":"application/json"},body:JSON.stringify(body)});
@@ -839,12 +845,6 @@ document.getElementById("muTest").onclick=()=>{MU.playing?muStop():muPlay();};
 
 /* ───────────────── MISC / INIT ───────────────── */
 function toast(t){const el=document.getElementById("toast");el.textContent=t;el.style.display="block";clearTimeout(toast._t);toast._t=setTimeout(()=>el.style.display="none",3200);}
-document.getElementById("wipe").onclick=()=>{
-  if(!confirm("確定清除全部練習與評分紀錄？此動作無法復原。"))return;
-  D={sessions:{},reviews:{},updatedAt:new Date().toISOString()};draft=[null,null,null,null,null];
-  try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}
-  pushLocalChange(); renderAll(); toast("已清空。百日中軸，重新開打。");
-};
 function renderAll(){renderSetTabs();renderDrills();renderFaults();renderStats();renderLog();}
 (async function(){
   load(); loadGhSettingsUI(); muLoad();
