@@ -617,6 +617,18 @@ function mergeData(local,remote){
   for(const d in p.sessions){const a=p.sessions[d],b=sessions[d];sessions[d]=!b||a.min>=b.min?a:b;}
   return {sessions,reviews:{...s.reviews,...p.reviews},updatedAt:p.updatedAt||new Date().toISOString()};
 }
+// explain a failed write in plain words: which token setting is missing
+async function diagnoseToken(s,putRes){
+  if(putRes.status!==401&&putRes.status!==403&&putRes.status!==404)return "";
+  const h={Accept:"application/vnd.github+json",Authorization:"Bearer "+s.pat};
+  try{
+    const u=await fetch("https://api.github.com/user",{headers:h});
+    if(u.status===401)return "｜診斷：Token 無效或已過期，請重新產生後再貼一次。";
+    const r=await fetch(`https://api.github.com/repos/${s.owner}/${s.repo}`,{headers:h});
+    if(r.status===404||r.status===403)return `｜診斷：這支 Token 沒有選到 ${s.repo}。到 GitHub 編輯 Token → Repository access → Only select repositories → 勾 ${s.repo} → Update。`;
+    return `｜診斷：Token 有效，但不能寫入 ${s.repo}。到 GitHub 編輯 Token：① Repository access 選 Only select repositories 並勾 ${s.repo}；② Repository permissions → Contents 改成 Read and write；③ Update。`;
+  }catch(e){return "";}
+}
 async function pushRemote(data,retry=true){
   const s=ghSettings(); if(!s.pat){setSyncStatus("readonly","沒有 Token，僅本機儲存");return false;}
   const content=btoa(unescape(encodeURIComponent(JSON.stringify({sessions:data.sessions,reviews:data.reviews,updatedAt:data.updatedAt},null,2)+"\n")));
@@ -626,7 +638,7 @@ async function pushRemote(data,retry=true){
     headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+s.pat,"Content-Type":"application/json"},body:JSON.stringify(body)});
   if(!res.ok){const err=await res.json().catch(()=>({}));
     if(retry&&(res.status===409||res.status===422)){remoteSha=null;return pushRemote(data,false);}
-    throw new Error(err.message||"推送失敗 ("+res.status+")");}
+    throw new Error((err.message||"推送失敗 ("+res.status+")")+await diagnoseToken(s,res));}
   remoteSha=((await res.json()).content||{}).sha;
   setSyncStatus("synced","上次同步 "+new Date().toLocaleString()); return true;
 }
