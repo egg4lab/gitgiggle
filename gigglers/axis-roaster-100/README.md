@@ -9,7 +9,8 @@ A roast-mode practice tracker for Latin dance stability, built in the style of [
 - **達標 rule**: a day passes with ≥ 30 minutes done, or with a submitted Sunday video review. The tool tracks your streak and your total passing days.
 - **五大罪狀 review**: rate each fault on your weekly video (3 慘不忍睹 → 0 已修正) and see the last 8 ratings as mini bars. A fault counts as **斬首** (fixed) after two reviews in a row at 0.
 - **毒舌鏡子 Roast Mirror**: roasts your worst-rated fault that is still alive, gives the fix, then starts the matching drill from today's set.
-- **語錄庫**: roast lines (each paired with its fix), hype lines, and lines for skipped days.
+- **罵度 Roast level**: 🔥 地獄 (default) or 🐍 毒舌, picked under the mirror button and stored in `localStorage` under `ax100_roast_level`. 地獄 swaps every roast and skipped-day line for a harsher set.
+- **語錄庫**: 地獄 and 毒舌 roast lines (each paired with its fix), hype lines, and lines for skipped days.
 
 The roasts target technique, not the dancer. Text is sized for phone use (19px base), and every set, drill, fault and card has an icon.
 
