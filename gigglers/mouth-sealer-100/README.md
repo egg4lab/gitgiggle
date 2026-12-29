@@ -29,6 +29,8 @@ Data can sync across browsers/devices via `ms100-state.json` in this folder, usi
 
 The token is stored only in this device's browser `localStorage` (under keys namespaced `ms100Github*`, distinct from other gigglers' sync settings) and is never committed to the repo.
 
+One token covers both tools on this site: saving a token in either Axis-Roaster 100 or Mouth-Sealer 100 also saves it for the other.
+
 ## Use as a phone app
 
 Open the published link in Safari (iOS) or Chrome (Android) and use **Add to Home Screen**. The page includes `apple-mobile-web-app-capable` and `theme-color` meta tags so it opens without browser chrome, like a standalone app.

@@ -42,6 +42,8 @@ Merging works per date. Reviews from the newer side win. For sessions on the sam
 
 The token stays in the browser's `localStorage` and is never committed.
 
+One token covers both tools on this site: saving a token in either Axis-Roaster 100 or Mouth-Sealer 100 also saves it for the other.
+
 ## Use as a phone app
 
 Open the published link in Safari or Chrome and choose **Add to Home Screen**.

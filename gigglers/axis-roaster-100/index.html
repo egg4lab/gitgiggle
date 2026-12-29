@@ -705,9 +705,11 @@ document.querySelectorAll(".qtabs button").forEach(b=>b.addEventListener("click"
 const GH_KEYS={pat:"ax100GithubPat",owner:"ax100GithubOwner",repo:"ax100GithubRepo",branch:"ax100GithubBranch",path:"ax100GithubPath"};
 const GH_DEFAULT={owner:"egg4lab",repo:"gitgiggle",branch:"main",path:"gigglers/axis-roaster-100/ax100-state.json"};
 let remoteSha=null, syncBusy=false;
-function ghSettings(){const o={};for(const k in GH_KEYS)o[k]=localStorage.getItem(GH_KEYS[k])||GH_DEFAULT[k]||"";return o;}
+function ghSettings(){const o={};for(const k in GH_KEYS)o[k]=localStorage.getItem(GH_KEYS[k])||GH_DEFAULT[k]||"";if(!o.pat)o.pat=localStorage.getItem("ms100GithubPat")||"";return o;}
 function saveGhSettings(){
   localStorage.setItem(GH_KEYS.pat,document.getElementById("ghPat").value.trim());
+  // one token for every gitgiggle tool on this site: saving it here also hands it to the sibling tool
+  {const t=document.getElementById("ghPat").value.trim(); if(t)localStorage.setItem("ms100GithubPat",t);}
   ["owner","repo","branch","path"].forEach(k=>localStorage.setItem(GH_KEYS[k],document.getElementById("gh"+k[0].toUpperCase()+k.slice(1)).value.trim()||GH_DEFAULT[k]));
   remoteSha=null; const s=ghSettings();
   setSyncStatus(s.pat?"pending":"readonly",s.pat?"設定已儲存，下次變更時自動同步。":"設定已儲存。未提供 Token，僅本機使用。");
