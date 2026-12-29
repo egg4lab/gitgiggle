@@ -372,7 +372,7 @@ let remoteSha=null;
 
 function ghSettings(){
   return {
-    pat:localStorage.getItem(GH_KEYS.pat)||"",
+    pat:localStorage.getItem(GH_KEYS.pat)||localStorage.getItem("ax100GithubPat")||"",
     owner:localStorage.getItem(GH_KEYS.owner)||GH_DEFAULT.owner,
     repo:localStorage.getItem(GH_KEYS.repo)||GH_DEFAULT.repo,
     branch:localStorage.getItem(GH_KEYS.branch)||GH_DEFAULT.branch,
@@ -381,6 +381,8 @@ function ghSettings(){
 }
 function saveGhSettings(){
   localStorage.setItem(GH_KEYS.pat,document.getElementById("ghPat").value.trim());
+  // one token for every gitgiggle tool on this site: saving it here also hands it to the sibling tool
+  {const t=document.getElementById("ghPat").value.trim(); if(t)localStorage.setItem("ax100GithubPat",t);}
   localStorage.setItem(GH_KEYS.owner,document.getElementById("ghOwner").value.trim()||GH_DEFAULT.owner);
   localStorage.setItem(GH_KEYS.repo,document.getElementById("ghRepo").value.trim()||GH_DEFAULT.repo);
   localStorage.setItem(GH_KEYS.branch,document.getElementById("ghBranch").value.trim()||GH_DEFAULT.branch);
