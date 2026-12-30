@@ -422,6 +422,7 @@ function load(){
   try{const r=localStorage.getItem(KEY); if(r)a=norm(JSON.parse(r));}catch(e){}
   try{const r=localStorage.getItem(BAK); if(r)b=norm(JSON.parse(r));}catch(e){}
   D=a&&b?mergeData(a,b):norm(a||b);
+  for(const d in D.sessions)migSess(D.sessions[d]);
 }
 let saveTimer=null;
 function save(){
@@ -442,14 +443,23 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 
 /* ───────────────── TODAY SET ───────────────── */
 let curSet=SET_BY_DAY[new Date().getDay()];
+// a day can hold ticks from several sets (A, B, C and R on the same day)
+function migSess(s){
+  if(!s)return s;
+  if(!s.sets){s.sets={}; if(s.set&&Array.isArray(s.done))s.sets[s.set]=s.done.slice();}
+  delete s.done; return s;
+}
+function doneOf(s,k){return (s&&s.sets&&s.sets[k])||[];}
 function sess(){
   const t=today();
-  if(!D.sessions[t])D.sessions[t]={set:curSet,done:[],min:0};
-  return D.sessions[t];
+  if(!D.sessions[t])D.sessions[t]={set:curSet,sets:{},min:0};
+  return migSess(D.sessions[t]);
 }
 function recalc(s){
-  const set=SETS[s.set]; s.min=s.done.reduce((a,i)=>a+(set.drills[i]?set.drills[i].min:0),0);
+  s.min=0;
+  for(const k in s.sets){const set=SETS[k]; if(set)s.min+=s.sets[k].reduce((a,i)=>a+(set.drills[i]?set.drills[i].min:0),0);}
 }
+function setsUsed(s){return s&&s.sets?["A","B","C","R"].filter(k=>(s.sets[k]||[]).length):[];}
 function dayOk(d){
   const s=D.sessions[d];
   return (s&&s.min>=GOAL)||!!D.reviews[d];
@@ -460,20 +470,15 @@ function renderSetTabs(){
   [["A","🦵 A 下盤"],["B","🧍 B 中軸"],["C","💪 C 上半身"],["R","🎥 週日"]].forEach(([k,l])=>{
     const b=document.createElement("button"); b.textContent=l;
     if(k===curSet)b.classList.add("on"); if(k===todaySet)b.classList.add("today");
-    b.onclick=()=>{
-      const s=D.sessions[today()];
-      if(s&&s.done.length&&s.set!==k){toast(`今天已經開練 ${SETS[s.set].title.split(" ")[0]}，紀錄鎖死不准換。想換套？明天請早。`);return;}
-      curSet=k;
-      if(s&&s.set!==k){s.set=k;recalc(s);save();}
-      renderAll();
-    };
+    const ds=doneOf(D.sessions[today()],k);
+    if(ds.length)b.textContent+=ds.length>=SETS[k].drills.length?" ✓":` ${ds.length}/${SETS[k].drills.length}`;
+    b.onclick=()=>{curSet=k;renderAll();};
     box.appendChild(b);
   });
 }
 function renderDrills(){
   const s=D.sessions[today()];
-  if(s)curSet=s.set;
-  const set=SETS[curSet], done=s?s.done:[];
+  const set=SETS[curSet], done=doneOf(s,curSet);
   document.getElementById("setTitle").textContent=set.title;
   document.getElementById("setSub").textContent=set.sub;
   const box=document.getElementById("drills"); box.innerHTML="";
@@ -496,8 +501,9 @@ function renderDrills(){
 function toggleDone(i){
   const s=sess(); s.set=curSet;
   const was=dayOk(today());
-  if(s.done.includes(i)){toast(pick(LOCK_LINES));return;}
-  s.done.push(i);
+  if(!s.sets[curSet])s.sets[curSet]=[];
+  if(s.sets[curSet].includes(i)){toast(pick(LOCK_LINES));return;}
+  s.sets[curSet].push(i);
   recalc(s); save(); renderAll();
   if(!was&&dayOk(today()))celebrate();
 }
@@ -547,7 +553,8 @@ function beep(){
 function finishTimer(){
   clearInterval(tInt); beep();
   const s=sess(); s.set=curSet; const was=dayOk(today());
-  if(!s.done.includes(tIdx))s.done.push(tIdx);
+  if(!s.sets[curSet])s.sets[curSet]=[];
+  if(!s.sets[curSet].includes(tIdx))s.sets[curSet].push(tIdx);
   recalc(s); save();
   document.getElementById("timerOvl").classList.remove("show");
   renderAll();
@@ -556,7 +563,7 @@ function finishTimer(){
   muStop();
 }
 function nextUndone(){
-  const s=D.sessions[today()], done=s?s.done:[];
+  const done=doneOf(D.sessions[today()],curSet);
   return SETS[curSet].drills.findIndex((_,i)=>!done.includes(i));
 }
 document.getElementById("tPause").onclick=()=>{tPaused=!tPaused;document.getElementById("tPause").textContent=tPaused?"繼續":"暫停";tPaused?muPause():muResume();};
@@ -564,7 +571,7 @@ document.getElementById("tQuit").onclick=()=>{clearInterval(tInt);muStop();docum
 document.getElementById("tSkip").onclick=()=>muPlay();
 document.getElementById("tDone").onclick=()=>{tChain=false;finishTimer();};
 document.getElementById("runAll").onclick=()=>{
-  const nx=nextUndone(); if(nx<0){toast("今天這套全做完了，去照鏡子挑一項加練。");return;}
+  const nx=nextUndone(); if(nx<0){toast("這套今天做完了。別停，換下一套繼續練。");return;}
   startTimer(nx,true);
 };
 
@@ -669,7 +676,7 @@ function renderLog(){
     const s=D.sessions[d], r=D.reviews[d];
     const row=document.createElement("div"); row.className="log-row";
     const ok=dayOk(d);
-    row.innerHTML=`<span class="d">${d}</span><span class="s">${s?s.set:"R"}</span><span class="m">${s?s.min+" 分":""}${r?" · 錄影檢查":""}</span><span class="j ${ok?"ok":"bad"}">${ok?"✓":"✗"}</span>`;
+    row.innerHTML=`<span class="d">${d}</span><span class="s">${s?(setsUsed(s).join("+")||s.set):"R"}</span><span class="m">${s?s.min+" 分":""}${r?" · 錄影檢查":""}</span><span class="j ${ok?"ok":"bad"}">${ok?"✓":"✗"}</span>`;
     box.appendChild(row);
   });
 }
@@ -735,8 +742,15 @@ function mergeData(local,remote){
   const ln=new Date(local.updatedAt||0)>=new Date(remote.updatedAt||0);
   const p=ln?local:remote, s=ln?remote:local;
   // per-date union; same-date conflict → newer side; sessions keep the longer practice
-  const sessions={...s.sessions};
-  for(const d in p.sessions){const a=p.sessions[d],b=sessions[d];sessions[d]=!b||a.min>=b.min?a:b;}
+  const sessions={};
+  for(const d of new Set([...Object.keys(s.sessions),...Object.keys(p.sessions)])){
+    const a=migSess(p.sessions[d]&&JSON.parse(JSON.stringify(p.sessions[d]))), b=migSess(s.sessions[d]&&JSON.parse(JSON.stringify(s.sessions[d])));
+    if(!a||!b){sessions[d]=a||b;continue;}
+    const m={set:a.set||b.set,sets:{},min:0};
+    for(const k of new Set([...Object.keys(a.sets),...Object.keys(b.sets)]))m.sets[k]=[...new Set([...(a.sets[k]||[]),...(b.sets[k]||[])])].sort((x,y)=>x-y);
+    recalc(m); if(m.min<Math.max(a.min||0,b.min||0))m.min=Math.max(a.min||0,b.min||0);
+    sessions[d]=m;
+  }
   return {sessions,reviews:{...s.reviews,...p.reviews},updatedAt:p.updatedAt||new Date().toISOString()};
 }
 // explain a failed write in plain words: which token setting is missing
@@ -792,13 +806,80 @@ document.getElementById("ghSaveBtn").onclick=saveGhSettings;
 document.getElementById("ghSyncBtn").onclick=syncNow;
 
 /* ───────────────── MUSIC ───────────────── */
-// Built-in beats at WDSF competition tempo (bars per minute → beats per minute).
+// Built-in Latin grooves at WDSF competition tempo (beats per minute).
+// Each groove is a small band: percussion + bass + chords, one bar at a time.
+// Positions are in beats from the start of the bar; Jive uses swung "&" (x.67).
+const M=n=>440*Math.pow(2,(n-69)/12);
 const BEATS=[
-  {nm:"Cha Cha",bpm:124,bar:4,acc:[1,.45,.7,.45],and:[0,0,0,1]},
-  {nm:"Samba",bpm:100,bar:2,acc:[1,.6],and:[1,1]},
-  {nm:"Rumba",bpm:100,bar:4,acc:[1,.4,.55,.4],and:[0,0,0,0]},
-  {nm:"Paso Doble",bpm:120,bar:2,acc:[1,.75],and:[0,0]},
-  {nm:"Jive",bpm:172,bar:4,acc:[.6,1,.6,1],and:[1,1,1,1]}];
+  {nm:"Cha Cha",bpm:124,bar:4,per:1,prog:[[57,"m"],[62,"m"],[52,"7"],[57,"m"]],parts:[
+    ["cowbell",[0,1,2,3],[.8,.5,.6,.5]],["guiro",[0,1,2,3],.5],["clave",[0,.75,1.5,2.5,3],.7],
+    ["slap",[1],.8],["conga",[3,3.5],.9],["kick",[0,2],.7],
+    ["bass",[[1.5,0,.45],[3,7,.9]],1],["piano",[[0,.25],[1.5,.25],[3,.2],[3.5,.35]],.55]]},
+  {nm:"Samba",bpm:100,bar:2,per:1,prog:[[48,"M"],[45,"m"],[50,"m"],[43,"7"]],parts:[
+    ["surdo",[0,1],[.45,1]],["shaker",[0,.25,.5,.75,1,1.25,1.5,1.75],[.35,.25,.3,.6,.35,.25,.3,.6]],
+    ["tamborim",[0,.5,.75,1.25,1.5],.7],["agogoH",[0,.5,1.5],.45],["agogoL",[.75,1.25],.45],
+    ["bass",[[0,0,.3],[.75,0,.2],[1,7,.45]],1],["piano",[[.25,.1],[.75,.1],[1.25,.1],[1.75,.1]],.35]]},
+  {nm:"Rumba",bpm:100,bar:4,per:1,prog:[[57,"m"],[62,"m"],[55,"M"],[48,"M"]],parts:[
+    ["clave",[0,.75,1.75,2.5,3],.6],["shaker",[0,.5,1,1.5,2,2.5,3,3.5],.3],
+    ["slap",[1],.45],["conga",[3,3.5],.7],["kick",[0],.6],
+    ["bass",[[0,0,1.3],[1.5,7,.5],[3,0,.9]],.95],["pad",[[0,3.8]],.32]]},
+  {nm:"Paso Doble",bpm:120,bar:2,per:2,prog:[[57,"m"],[55,"M"],[53,"M"],[52,"M"]],parts:[
+    ["kick",[0,1],1],["snare",[0,.5,.75,1,1.5,1.75],[.8,.45,.45,.7,.45,.55]],["crash",[0],.6,8],
+    ["bass",[[0,0,.4],[1,7,.4]],1],["brass",[[1,.35]],.5]]},
+  {nm:"Jive",bpm:172,bar:4,per:1,prog:[[48,"7"],[53,"7"],[48,"7"],[55,"7"]],parts:[
+    ["ride",[0,1,1.67,2,3,3.67],[.55,.6,.4,.55,.6,.4]],["hat",[1,3],.5],["snare",[1,3],.8],["kick",[0,2],.85],
+    ["walk",[0,1,2,3],1],["piano",[[1.67,.15],[3.67,.15]],.45]]}];
+const CHORD={m:[0,3,7],M:[0,4,7],"7":[0,4,7,10]};
+function muCtx(){
+  try{MU.ctx=MU.ctx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}
+  const c=MU.ctx; if(c.state==="suspended")c.resume();
+  if(!MU.out){ // loud master: gain → compressor/limiter → speakers
+    const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=8;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.2;
+    MU.out=c.createGain();MU.out.gain.value=1.4;MU.out.connect(comp);comp.connect(c.destination);
+    const b=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;MU.noise=b;
+  }
+  return c;
+}
+// play the user's own songs through the same loud master
+function muBoost(el){const c=muCtx();if(!c)return;try{MU.node=c.createMediaElementSource(el);MU.node.connect(MU.out);}catch(e){}}
+function env(c,t,v,a,d,dest){const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(v,.0002),t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);g.connect(dest||MU.out);return g;}
+function tone(c,t,type,f0,f1,v,d,a){const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+d*.6);o.connect(env(c,t,v,a||.003,d));o.start(t);o.stop(t+d+.05);}
+function noise(c,t,type,f,q,v,d){const n=c.createBufferSource();n.buffer=MU.noise;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q||1;n.connect(fl);fl.connect(env(c,t,v,.002,d));n.start(t,Math.random()*.5);n.stop(t+d+.05);}
+const INST={
+  kick:(c,t,v)=>tone(c,t,"sine",150,42,v,.32),
+  conga:(c,t,v)=>{tone(c,t,"sine",330,250,v*.8,.28);noise(c,t,"bandpass",1200,2,v*.15,.03);},
+  slap:(c,t,v)=>{tone(c,t,"sine",420,330,v*.5,.1);noise(c,t,"bandpass",2400,1.5,v*.6,.07);},
+  clave:(c,t,v)=>tone(c,t,"sine",2500,2400,v*.55,.07),
+  cowbell:(c,t,v)=>{tone(c,t,"square",560,0,v*.18,.2);tone(c,t,"square",845,0,v*.14,.2);},
+  guiro:(c,t,v)=>{for(let k=0;k<6;k++)noise(c,t+k*.018,"bandpass",3800,3,v*.35,.02);},
+  shaker:(c,t,v)=>noise(c,t,"highpass",6500,1,v*.5,.05),
+  tamborim:(c,t,v)=>{tone(c,t,"triangle",950,720,v*.45,.06);noise(c,t,"highpass",4000,1,v*.2,.03);},
+  agogoH:(c,t,v)=>{tone(c,t,"sine",1320,0,v*.35,.18);tone(c,t,"sine",3310,0,v*.1,.08);},
+  agogoL:(c,t,v)=>{tone(c,t,"sine",880,0,v*.35,.18);tone(c,t,"sine",2210,0,v*.1,.08);},
+  surdo:(c,t,v)=>tone(c,t,"sine",78,52,v*.95,.55),
+  snare:(c,t,v)=>{noise(c,t,"bandpass",1900,.8,v*.6,.14);tone(c,t,"triangle",190,150,v*.3,.07);},
+  crash:(c,t,v)=>noise(c,t,"highpass",5000,.7,v*.4,1.2),
+  ride:(c,t,v)=>{noise(c,t,"highpass",8000,1,v*.35,.18);tone(c,t,"square",3800,0,v*.03,.15);},
+  hat:(c,t,v)=>noise(c,t,"highpass",9000,1,v*.4,.04)};
+function bassNote(c,t,f,v,d){tone(c,t,"triangle",f,0,v*.55,d,.01);tone(c,t,"sine",f,0,v*.45,d,.01);}
+function chordNotes(c,t,fs,v,d,kind){
+  fs.forEach(f=>{
+    if(kind==="brass"){const o=c.createOscillator();o.type="sawtooth";o.frequency.value=f;const fl=c.createBiquadFilter();fl.type="lowpass";fl.frequency.setValueAtTime(900,t);fl.frequency.linearRampToValueAtTime(2400,t+.05);o.connect(fl);fl.connect(env(c,t,v*.16,.02,d));o.start(t);o.stop(t+d+.1);}
+    else if(kind==="pad"){tone(c,t,"triangle",f,0,v*.18,d,.25);}
+    else{tone(c,t,"triangle",f,0,v*.22,d,.004);tone(c,t,"sine",f*2,0,v*.06,d*.6,.004);}
+  });
+}
+function latinBar(c,b,t0,spb,bar){
+  const [root,q]=b.prog[Math.floor(bar/b.per)%b.prog.length];
+  const ch=CHORD[q].map(x=>M(root+12+x)), bf=M(root-12);
+  b.parts.forEach(([nm,pos,vol,every])=>{
+    if(every&&bar%every)return;
+    if(nm==="bass")pos.forEach(([p,semi,d])=>bassNote(c,t0+p*spb,bf*Math.pow(2,semi/12),vol,d*spb));
+    else if(nm==="walk"){const st=[0,4,7,9];pos.forEach((p,k)=>bassNote(c,t0+p*spb,bf*Math.pow(2,st[k%4]/12),vol,spb*.9));}
+    else if(nm==="piano"||nm==="pad"||nm==="brass")pos.forEach(([p,d])=>chordNotes(c,t0+p*spb,ch,vol,d*spb*(nm==="pad"?1:1.6),nm));
+    else pos.forEach((p,k)=>INST[nm](c,t0+p*spb,Array.isArray(vol)?vol[k]:vol));
+  });
+}
 const MU={tracks:[],el:null,url:null,ctx:null,timer:null,playing:false,paused:false,last:-1,label:""};
 const MU_AUTO="ax100_music_auto";
 function muAuto(){try{return localStorage.getItem(MU_AUTO)!=="0";}catch(e){return true;}}
@@ -815,27 +896,22 @@ function muRender(){document.getElementById("muCount").textContent=MU.tracks.len
   const t=MU.playing?MU.label:"還沒播放";document.getElementById("muNow").textContent=t;document.getElementById("tMusic").textContent=MU.playing?MU.label:"—";
   document.getElementById("muSrc").textContent=MU.playing?(MU.src==="mine"?"我的音樂":"內建節拍"):"";document.getElementById("muTest").textContent=MU.playing?"■ 停止":"▶ 試播";}
 function muPick(n){if(n<=1)return 0;let i;do{i=Math.floor(Math.random()*n);}while(i===MU.last);MU.last=i;return i;}
-function muStop(){clearInterval(MU.timer);MU.timer=null;
+function muStop(){clearInterval(MU.timer);MU.timer=null;if(MU.node){try{MU.node.disconnect();}catch(e){}MU.node=null;}
   if(MU.el){MU.el.pause();MU.el.onended=null;MU.el=null;}if(MU.url){URL.revokeObjectURL(MU.url);MU.url=null;}
   MU.playing=false;MU.paused=false;muRender();}
 function muPlay(){muStop();
   if(MU.tracks.length){const t=MU.tracks[muPick(MU.tracks.length)];MU.url=URL.createObjectURL(t.blob);
-    MU.el=new Audio(MU.url);MU.el.onended=()=>muPlay();MU.el.play().catch(()=>toast("音樂被瀏覽器擋了，點一下「換一首」。"));
+    MU.el=new Audio(MU.url);MU.el.volume=1;MU.el.onended=()=>muPlay();muBoost(MU.el);
+    MU.el.play().catch(()=>toast("音樂被瀏覽器擋了，點一下「換一首」。"));
     MU.src="mine";MU.label=t.name;}
   else{const b=BEATS[muPick(BEATS.length)];muBeat(b);MU.src="beat";MU.label=`${b.nm} · ${b.bpm} 拍/分`;}
   MU.playing=true;muRender();}
 function muBeat(b){
-  try{MU.ctx=MU.ctx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
-  const c=MU.ctx;if(c.state==="suspended")c.resume();
-  const spb=60/b.bpm;let next=c.currentTime+.1,n=0;
-  const hit=(t,f,v,d)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.connect(g);g.connect(c.destination);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35*v,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.02);};
-  MU.timer=setInterval(()=>{if(MU.paused)return;
-    while(next<c.currentTime+.25){const k=n%b.bar;
-      hit(next,k===0?110:220,b.acc[k],k===0?.18:.09);
-      if(k===0)hit(next,880,.25,.04);
-      if(b.and[k])hit(next+spb/2,330,.3,.05);
-      next+=spb;n++;}},60);}
+  const c=muCtx(); if(!c)return;
+  const spb=60/b.bpm; let next=c.currentTime+.12, bar=0;
+  const go=()=>{if(MU.paused)return; while(next<c.currentTime+.4){latinBar(c,b,next,spb,bar);next+=spb*b.bar;bar++;}};
+  go(); MU.timer=setInterval(go,80);
+}
 function muPause(){if(!MU.playing)return;MU.paused=true;if(MU.el)MU.el.pause();if(MU.ctx)MU.ctx.suspend();}
 function muResume(){if(!MU.playing)return;MU.paused=false;if(MU.el)MU.el.play().catch(()=>{});if(MU.ctx)MU.ctx.resume();}
 document.getElementById("muAuto").checked=muAuto();
