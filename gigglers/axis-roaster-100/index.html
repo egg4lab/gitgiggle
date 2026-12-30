@@ -110,6 +110,8 @@ input:focus{outline:2px solid var(--warn);outline-offset:1px}
 .mu-now span{color:var(--mute);font-size:.66rem}
 .mu-opt{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--mute);margin-bottom:8px;cursor:pointer}
 .mu-opt input{accent-color:var(--rose)}
+.cnt{font-size:1.6rem;font-weight:900;color:var(--mute);text-align:center;min-height:2rem;letter-spacing:.05em}
+.cnt.one{color:var(--warn)}
 .ovl-music{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:.74rem;color:var(--mute);max-width:440px}
 .ovl-music b{color:var(--warn);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* overlays */
@@ -168,6 +170,8 @@ footer .lock{display:inline-block;margin-top:6px;color:var(--warn)}
     <h2><span class="ic">🎵</span>練習音樂 <small>按開始隨機播放</small></h2>
     <div class="mu-now"><span>♪</span><b id="muNow">還沒播放</b><span id="muSrc"></span></div>
     <label class="mu-opt"><input type="checkbox" id="muAuto" checked>按開始練習就自動隨機放音樂</label>
+    <label class="mu-opt"><input type="checkbox" id="muGuide" checked>拍點提示：每小節第 1 拍加木魚，每 8 拍一句的第 1 拍加鈴＋鈸</label>
+    <div class="cnt" id="muCnt"></div>
     <div class="row">
       <button class="btn sm" id="muAdd" style="flex:1">＋ 加入我的音樂</button>
       <button class="btn ghost sm" id="muTest">▶ 試播</button>
@@ -252,6 +256,7 @@ footer .lock{display:inline-block;margin-top:6px;color:var(--warn)}
     <button class="btn ghost" id="tQuit">放棄這項</button>
     <button class="btn" id="tDone">提早完成 ✓</button>
   </div>
+  <div class="cnt" id="tCnt"></div>
   <div class="ovl-music"><span>♪</span><b id="tMusic">—</b><button class="btn ghost sm" id="tSkip">換一首 ⏭</button></div>
 </div>
 
@@ -815,19 +820,20 @@ const playBpm=b=>Math.round(b.bpm*TEMPO);
 const M=n=>440*Math.pow(2,(n-69)/12);
 const BEATS=[
   {nm:"Cha Cha",bpm:124,bar:4,per:1,prog:[[57,"m"],[62,"m"],[52,"7"],[57,"m"]],parts:[
-    ["cowbell",[0,1,2,3],[.8,.5,.6,.5]],["guiro",[0,1,2,3],.5],["clave",[0,.75,1.5,2.5,3],.7],
-    ["slap",[1],.8],["conga",[3,3.5],.9],["kick",[0,2],.7],
-    ["bass",[[1.5,0,.45],[3,7,.9]],1],["piano",[[0,.25],[1.5,.25],[3,.2],[3.5,.35]],.55]]},
+    ["bell1",[0],1.3],["cowbell",[1,2,3],[.35,.4,.35]],["guiro",[0,1,2,3],[.7,.25,.25,.25]],["clave",[0,.75,1.5,2.5,3],[.6,.3,.3,.3,.3]],
+    ["slap",[1],.45],["conga",[3,3.5],[.35,.5]],["kick",[0,2],[1.5,.3]],
+    ["bass",[[0,0,.9],[1.5,7,.35],[3,0,.6]],[1,.6,.55]],["piano",[[0,.35],[1.5,.2],[3,.2],[3.5,.3]],[1,.3,.3,.35]]]},
   {nm:"Samba",bpm:102,bar:2,per:1,prog:[[48,"M"],[45,"m"],[50,"m"],[43,"7"]],parts:[
-    ["surdo",[0,1],[.45,1]],["shaker",[0,.25,.5,.75,1,1.25,1.5,1.75],[.35,.25,.3,.6,.35,.25,.3,.6]],
-    ["tamborim",[0,.5,.75,1.25,1.5],.7],["agogoH",[0,.5,1.5],.45],["agogoL",[.75,1.25],.45],
-    ["bass",[[0,0,.3],[.75,0,.2],[1,7,.45]],1],["piano",[[.25,.1],[.75,.1],[1.25,.1],[1.75,.1]],.35]]},
+    ["surdo",[0,1],[.75,1]],["agogoH",[0],.6],["agogoL",[1],.6],
+    ["tamborim",[0,.75,1],[1,.9,.8]],["tick",[.75],1],
+    ["shaker",[0,.25,.5,.75,1,1.25,1.5,1.75],[.25,.1,.1,.3,.2,.1,.1,.1]],
+    ["bass",[[0,0,.6],[.75,0,.2],[1,7,.6]],[1,.8,.8]],["piano",[[.75,.08]],.3]]},
   {nm:"Rumba",bpm:104,bar:4,per:1,prog:[[57,"m"],[62,"m"],[55,"M"],[48,"M"]],parts:[
     ["clave",[0,.75,1.75,2.5,3],.6],["shaker",[0,.5,1,1.5,2,2.5,3,3.5],.3],
     ["slap",[1],.45],["conga",[3,3.5],.7],["kick",[0],.6],
     ["bass",[[0,0,1.3],[1.5,7,.5],[3,0,.9]],.95],["pad",[[0,3.8]],.32]]},
   {nm:"Paso Doble",bpm:122,bar:2,per:2,prog:[[57,"m"],[55,"M"],[53,"M"],[52,"M"]],parts:[
-    ["kick",[0,1],1],["snare",[0,.5,.75,1,1.5,1.75],[.8,.45,.45,.7,.45,.55]],["crash",[0],.6,8],
+    ["kick",[0,1],1],["snare",[0,.5,.75,1,1.5,1.75],[.8,.45,.45,.7,.45,.55]],
     ["bass",[[0,0,.4],[1,7,.4]],1],["brass",[[1,.35]],.5]]},
   {nm:"Jive",bpm:172,bar:4,per:1,prog:[[48,"7"],[53,"7"],[48,"7"],[55,"7"]],parts:[
     ["ride",[0,1,1.67,2,3,3.67],[.55,.6,.4,.55,.6,.4]],["hat",[1,3],.5],["snare",[1,3],.8],["kick",[0,2],.85],
@@ -837,8 +843,11 @@ function muCtx(){
   try{MU.ctx=MU.ctx||new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}
   const c=MU.ctx; if(c.state==="suspended")c.resume();
   if(!MU.out){ // loud master: gain → compressor/limiter → speakers
-    const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=8;comp.ratio.value=6;comp.attack.value=.003;comp.release.value=.2;
-    MU.out=c.createGain();MU.out.gain.value=1.4;MU.out.connect(comp);comp.connect(c.destination);
+    const comp=c.createDynamicsCompressor();comp.threshold.value=-6;comp.knee.value=6;comp.ratio.value=3;comp.attack.value=.003;comp.release.value=.2;
+    MU.out=c.createGain();MU.out.gain.value=1.1;MU.out.connect(comp);
+    // soft clipper: loud without harsh clipping on phone speakers
+    const sh=c.createWaveShaper(),cv=new Float32Array(1024);for(let k=0;k<1024;k++){const x=k/511.5-1;cv[k]=Math.tanh(1.5*x)/Math.tanh(1.5);}
+    sh.curve=cv;comp.connect(sh);sh.connect(c.destination);
     const b=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;MU.noise=b;
   }
   return c;
@@ -863,7 +872,12 @@ const INST={
   snare:(c,t,v)=>{noise(c,t,"bandpass",1900,.8,v*.6,.14);tone(c,t,"triangle",190,150,v*.3,.07);},
   crash:(c,t,v)=>noise(c,t,"highpass",5000,.7,v*.4,1.2),
   ride:(c,t,v)=>{noise(c,t,"highpass",8000,1,v*.35,.18);tone(c,t,"square",3800,0,v*.03,.15);},
-  hat:(c,t,v)=>noise(c,t,"highpass",9000,1,v*.4,.04)};
+  hat:(c,t,v)=>noise(c,t,"highpass",9000,1,v*.4,.04),
+  bell1:(c,t,v)=>{tone(c,t,"square",700,0,v*.22,.3);tone(c,t,"square",1050,0,v*.16,.3);tone(c,t,"sine",1400,0,v*.12,.15);},
+  tick:(c,t,v)=>tone(c,t,"sine",3200,3000,v*.4,.035),
+  // practice guides: phrase start (count 1 of 8) and every bar's beat 1
+  gPhrase:(c,t,v)=>{tone(c,t,"sine",1760,0,v*.5,.25);tone(c,t,"sine",2640,0,v*.2,.15);noise(c,t,"highpass",5000,.7,v*.35,.9);},
+  gBar:(c,t,v)=>tone(c,t,"triangle",1250,1150,v*.45,.06)};
 function bassNote(c,t,f,v,d){tone(c,t,"triangle",f,0,v*.55,d,.01);tone(c,t,"sine",f,0,v*.45,d,.01);}
 function chordNotes(c,t,fs,v,d,kind){
   fs.forEach(f=>{
@@ -877,12 +891,18 @@ function latinBar(c,b,t0,spb,bar){
   const ch=CHORD[q].map(x=>M(root+12+x)), bf=M(root-12);
   b.parts.forEach(([nm,pos,vol,every])=>{
     if(every&&bar%every)return;
-    if(nm==="bass")pos.forEach(([p,semi,d])=>bassNote(c,t0+p*spb,bf*Math.pow(2,semi/12),vol,d*spb));
+    if(nm==="bass")pos.forEach(([p,semi,d],k)=>bassNote(c,t0+p*spb,bf*Math.pow(2,semi/12),Array.isArray(vol)?vol[k]:vol,d*spb));
     else if(nm==="walk"){const st=[0,4,7,9];pos.forEach((p,k)=>bassNote(c,t0+p*spb,bf*Math.pow(2,st[k%4]/12),vol,spb*.9));}
-    else if(nm==="piano"||nm==="pad"||nm==="brass")pos.forEach(([p,d])=>chordNotes(c,t0+p*spb,ch,vol,d*spb*(nm==="pad"?1:1.6),nm));
+    else if(nm==="piano"||nm==="pad"||nm==="brass")pos.forEach(([p,d],k)=>chordNotes(c,t0+p*spb,ch,Array.isArray(vol)?vol[k]:vol,d*spb*(nm==="pad"?1:1.6),nm));
     else pos.forEach((p,k)=>INST[nm](c,t0+p*spb,Array.isArray(vol)?vol[k]:vol));
   });
+  // 8 beats = one dance phrase: crash + bell on count 1, a woodblock on every bar's beat 1
+  const bpp=8/b.bar;
+  if(bar%bpp===0)INST.gPhrase(c,t0,muGuide()?1:.5);
+  else if(muGuide())INST.gBar(c,t0,1);
 }
+const MU_GUIDE="ax100_music_guide";
+function muGuide(){try{return localStorage.getItem(MU_GUIDE)!=="0";}catch(e){return true;}}
 const MU={tracks:[],el:null,url:null,ctx:null,timer:null,playing:false,paused:false,last:-1,label:""};
 const MU_AUTO="ax100_music_auto";
 function muAuto(){try{return localStorage.getItem(MU_AUTO)!=="0";}catch(e){return true;}}
@@ -899,7 +919,7 @@ function muRender(){document.getElementById("muCount").textContent=MU.tracks.len
   const t=MU.playing?MU.label:"還沒播放";document.getElementById("muNow").textContent=t;document.getElementById("tMusic").textContent=MU.playing?MU.label:"—";
   document.getElementById("muSrc").textContent=MU.playing?(MU.src==="mine"?"我的音樂":"內建節拍"):"";document.getElementById("muTest").textContent=MU.playing?"■ 停止":"▶ 試播";}
 function muPick(n){if(n<=1)return 0;let i;do{i=Math.floor(Math.random()*n);}while(i===MU.last);MU.last=i;return i;}
-function muStop(){clearInterval(MU.timer);MU.timer=null;if(MU.node){try{MU.node.disconnect();}catch(e){}MU.node=null;}
+function muStop(){clearInterval(MU.timer);MU.timer=null;MU.beat=null;if(MU.node){try{MU.node.disconnect();}catch(e){}MU.node=null;}
   if(MU.el){MU.el.pause();MU.el.onended=null;MU.el=null;}if(MU.url){URL.revokeObjectURL(MU.url);MU.url=null;}
   MU.playing=false;MU.paused=false;muRender();}
 function muPlay(){muStop();
@@ -912,11 +932,22 @@ function muPlay(){muStop();
 function muBeat(b){
   const c=muCtx(); if(!c)return;
   const spb=60/playBpm(b); let next=c.currentTime+.12, bar=0;
+  MU.t0=next; MU.spb=spb; MU.beat=b;
   const go=()=>{if(MU.paused)return; while(next<c.currentTime+.4){latinBar(c,b,next,spb,bar);next+=spb*b.bar;bar++;}};
   go(); MU.timer=setInterval(go,80);
 }
 function muPause(){if(!MU.playing)return;MU.paused=true;if(MU.el)MU.el.pause();if(MU.ctx)MU.ctx.suspend();}
 function muResume(){if(!MU.playing)return;MU.paused=false;if(MU.el){MU.el.playbackRate=TEMPO;MU.el.play().catch(()=>{});}if(MU.ctx)MU.ctx.resume();}
+// big count 1–8 (Samba also shows the "a" between beats)
+setInterval(()=>{const els=[document.getElementById("muCnt"),document.getElementById("tCnt")];
+  let txt="";
+  if(MU.playing&&MU.beat&&MU.ctx&&!MU.paused){const x=(MU.ctx.currentTime-MU.t0)/MU.spb;
+    if(x>=0){const n=Math.floor(x)%8+1, f=x-Math.floor(x); txt=String(n);
+      if(MU.beat.nm==="Samba"&&f>=.75)txt+=" a";
+      if(MU.beat.nm==="Cha Cha"&&n%4===0&&f>=.5)txt+=" &";}}
+  els.forEach(e=>{if(e){e.textContent=txt;e.classList.toggle("one",txt.split(" ")[0]==="1");}});},40);
+document.getElementById("muGuide").checked=muGuide();
+document.getElementById("muGuide").onchange=e=>{try{localStorage.setItem(MU_GUIDE,e.target.checked?"1":"0");}catch(x){}};
 document.getElementById("muAuto").checked=muAuto();
 document.getElementById("muAuto").onchange=e=>{try{localStorage.setItem(MU_AUTO,e.target.checked?"1":"0");}catch(x){}};
 document.getElementById("muAdd").onclick=()=>document.getElementById("muFile").click();
